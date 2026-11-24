@@ -693,7 +693,7 @@ Effort is in focused hours, ±30%. Phase numbers refer to Section 11\.
 | :---- | :---- | :---- | :---- | :---- | :---- |
 | F2  | Removes the   biggest   technical   unknown early | scratch project,   docs/SPIKE\_REPORT.md | All eight checks in  Section 12.4   recorded | Starts day 1 in a   scratch folder | Done |
 | F3b  | Freezes auth   and service   shapes | shared/types/auth.ts,  result.ts, contracts/services.ts | Compiles; A has  reviewed | None needed | Done |
-| F4  | One safe door  to SQLite | db/sqlite.ts,   database.ts,   storage.ts, errors.ts | Typed helper;   transaction   rollback works | Builds from F2   results | Not yet |
+| F4  | One safe door  to SQLite | db/sqlite.ts,   database.ts,   storage.ts, errors.ts | Typed helper;   transaction   rollback works | Builds from F2   results | Done |
 | F9  | Independent   verification of  the DFA | domain/orderDfa.test.ts | Every pair in the  matrix asserted | Written from the  table; does not   need A's code to  be finished | Not Yet |
 | K1–K4, K9  | Local   authentication | auth/\*\*,   features/kitchen/LoginPage.tsx,   db/seed/staffSeed.ts | FR-09, FR-10, FR 17 demonstrable | Mock   AuthService and  in-memory staff  repository | Not yet |
 | K5–K8  | The Kitchen   experience | features/kitchen/\*\*,  data/kitchenOrderQuer ies.ts | FR-11 to FR-15   demonstrable | Mock orders from  data/mock; mock  workflow until F6  merges | Not yet |
