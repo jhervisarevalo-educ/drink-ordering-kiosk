@@ -1,4 +1,4 @@
-// auth.ts
+// src/shared/types/auth.ts
 export interface Session {
   userId:   number; 
   username: string;

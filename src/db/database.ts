@@ -120,7 +120,7 @@ export function createDb(raw: Database): Db {
     all<T = Record<string, unknown>>(sql: string, params?: SqlValue[]): T[] {
       return safe(() => {
         return raw.selectObjects(sql, params) as T[];
-      })
+      });
     },
 
 

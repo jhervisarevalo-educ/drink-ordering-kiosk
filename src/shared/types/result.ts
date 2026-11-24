@@ -1,4 +1,4 @@
-// result.ts
+// src/shared/types/result.ts
 export type AppErrorCode = 
   | 'NOT_ALLOWED'  | 'NOT_FOUND' | 'EMPTY_CART' | 'ITEMS_COMPLETE' | 'INVALID_INPUT'
   | 'AUTH_INVALID' | 'AUTH_FORBIDDEN' | 'CRYPTO_UNAVAILABLE' | 'STORAGE_ERROR';

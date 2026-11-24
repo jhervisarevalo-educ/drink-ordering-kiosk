@@ -1,4 +1,4 @@
-// menu.ts
+// src/shared/types/menu.ts
 export interface MenuCategory {
   id:        number;
   name:      string;

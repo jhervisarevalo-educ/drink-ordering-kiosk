@@ -1,3 +1,4 @@
+// src/shared/contracts/services.ts
 import type { Order, OrderEvent, ProductTotal } from '../types/order';
 import type { Result } from '../types/result';
 import type { Session } from '../types/auth';

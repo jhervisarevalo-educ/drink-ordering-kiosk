@@ -1,4 +1,4 @@
-// order.ts
+// src/shared/types/order.ts
 export type OrderState = 'ORDERING' | 'PREPARING' | 'READY' | 'PICKED_UP' | 'CANCELLED';
 export type OrderEvent = 'confirm' | 'approve' | 'collect' | 'cancel';
 
