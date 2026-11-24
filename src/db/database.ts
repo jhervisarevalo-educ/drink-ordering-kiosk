@@ -85,7 +85,6 @@ function transact<T>(raw: Database, state: TransactionState, fn: () => T): T {
 }
 
 
-/** @param {Database} raw - the oo1 database instance type. */
 export function createDb(raw: Database): Db {
   const state: TransactionState = { depth: 0, savepointCounter: 0 };
 
@@ -107,8 +106,9 @@ export function createDb(raw: Database): Db {
       return safe(() => {
         raw.exec(sql, { bind: params });
 
-        const lastInsertedId = Number(raw.selectValue('SELECT last_insert_rowid()'));
         const changes = raw.changes();
+        // lastInsertedId is only meaningful after an INSERT
+        const lastInsertedId = Number(raw.selectValue('SELECT last_insert_rowid()'));
 
         return { changes, lastInsertedId };
       });
@@ -116,8 +116,6 @@ export function createDb(raw: Database): Db {
 
     /**
       * Get every row as an object.
-      *
-      * @returns {Records<string, unknown> | null}
       */
     all<T = Record<string, unknown>>(sql: string, params?: SqlValue[]): T[] {
       return safe(() => {
@@ -132,10 +130,12 @@ export function createDb(raw: Database): Db {
       * Throws when more than one is returned.
       */
     one<T = Record<string, unknown>>(sql: string, params?: SqlValue[]): T | null {
-      const rows = raw.selectObjects(sql, params) as T[];
+      const rows = safe(() => raw.selectObjects(sql, params) as T[]);
 
       if(rows.length > 1) {
-        throw new Error(`Expected one row, but received ${rows.length}.`);
+        throw new StorageError(
+          'other', null, new Error(`Expected one row, got ${rows.length}.`),
+        );
       }
 
       return rows[0] ?? null;

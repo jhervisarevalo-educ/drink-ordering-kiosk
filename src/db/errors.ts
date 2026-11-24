@@ -2,7 +2,7 @@
 
 export type StorageErrorKind = 'constraint' | 'full' | 'unavailable' | 'other';
 
-// Primary SQLITE result codes (sqlite.org/rescode.hthml)
+// Primary SQLITE result codes (sqlite.org/rescode.html)
 // Extended codes keep the primary code in the low 8 bits, so mask with 0xff
 const SQLITE_BUSY       = 5;
 const SQLITE_READONLY   = 8;

@@ -15,30 +15,11 @@ export type Sqlite3 = Awaited<ReturnType<typeof sqlite3InitModule>>;
 let sqlitePromise: Promise<Sqlite3> | null = null;
 
 let currentResult: OpenResult | null = null;
+let currentMode: StorageMode | null = null;
+let opening: Promise<OpenResult> | null = null;
 
-export function loadSqlite(): Promise<Sqlite3> {
-  if (sqlitePromise) {
-    return sqlitePromise; // if sqlite is already loading or initialized, reuse Promise
-  }
-
-  const attempt = sqlite3InitModule().catch((err) => {
-    // clear the cache so Retry on the error screen can try again.
-    if(sqlitePromise === attempt) {
-      sqlitePromise = null;
-    }
-    throw err;
-  });
-
-  sqlitePromise = attempt;
-  return attempt;
-}
-
-export async function openDatabase(mode: StorageMode): Promise<OpenResult> {
-  if (currentResult) {
-    return currentResult;
-  }
-
-  let db: Db | null = null;
+async function doOpen(mode: StorageMode): Promise<OpenResult> {
+    let db: Db | null = null;
 
   try {
     const sqlite = await loadSqlite();
@@ -66,6 +47,51 @@ export async function openDatabase(mode: StorageMode): Promise<OpenResult> {
   }
 }
 
+export function loadSqlite(): Promise<Sqlite3> {
+  if (sqlitePromise) {
+    return sqlitePromise; // if sqlite is already loading or initialized, reuse Promise
+  }
+
+  const attempt = sqlite3InitModule().catch((err) => {
+    // clear the cache so Retry on the error screen can try again.
+    if(sqlitePromise === attempt) {
+      sqlitePromise = null;
+    }
+    throw err;
+  });
+
+  sqlitePromise = attempt;
+  return attempt;
+}
+
+export async function openDatabase(mode: StorageMode): Promise<OpenResult> {
+  if (currentMode !== null && currentMode !== mode) {
+    return Promise.reject(
+      new Error(`Database already open in "${currentMode}" mode. Call closeDatabase() first.`),
+    );
+  }
+  if (opening) return opening; // concurent callers share one open
+
+  currentMode = mode;
+  const attempt = doOpen(mode)
+    .then((result) => {
+      if(opening === attempt) {
+        currentResult = result; // ignore if closed meanwhile
+      }
+      return result;
+    })
+    .catch((e) => {
+      if(opening === attempt) { // lets Retry work
+        opening = null;
+        currentMode = null;
+      }
+      throw e;
+    });
+  
+  opening = attempt;
+  return attempt;
+}
+
 export function getDb(): Db { 
   if(currentResult === null) {
     throw new Error('Database has not been opened. Call openDatabase() first.');
@@ -76,6 +102,8 @@ export function getDb(): Db {
 export function closeDatabase(): void { 
   const result = currentResult;
   currentResult = null;
+  currentMode = null;
+  opening = null;
   result?.db.close();
 }
 
