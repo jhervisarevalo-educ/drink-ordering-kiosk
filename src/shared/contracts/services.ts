@@ -23,7 +23,7 @@ export interface CustomerOrderService {
 
 export interface KitchenService {
   listTickets(limit: number): Order[]; // PREPARING, oldest first
-  getProductsTotals(): ProductTotal[];
+  getProductTotals(): ProductTotal[];
   setLinePrepared(lineId: number, preparedQty: number): Result<void>;
   approve(orderId: number): Result<Order>; // ITEMS_INCOMPLETE | NOT_ALLOWED
 }
