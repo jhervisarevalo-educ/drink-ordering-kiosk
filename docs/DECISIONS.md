@@ -1,3 +1,20 @@
+## D1: UI Framework and Routing
+- React 19 + `react-router-dom` (`HashRouter`) for the UI layer only.
+- All domain, data, auth, and persistence layers remain plain TypeScript.
+- `HashRouter` is used so the static `vite build` output works on any static host without server rewrite rules.
+
+## D2: Pinned SQLite WASM Version
+- `@sqlite.org/sqlite-wasm` is pinned exactly to `3.54.1-build1` (no `^` or `~`) in `package.json`, per `SPIKE_REPORT.md` and Risk T-11.
+
+## D3: Resolved Open Items (Section 16.3 Defaults)
+- **G-03 (Menu):** Use the 4-category Filipino fruit shake/dessert menu seeded in `src/db/seed/menuSeed.ts` (*Shakes*, *Season Fruit Specials*, *Fresh Fruit Desserts*, *Ready-To-Drink Juices*).
+- **G-07 (Login/Logout UI):** Minimal page and logout control reusing the Kitchen frame styling.
+- **G-09 (Ticket header colors):** Red = unchecked lines remain; green = all lines checked and ready to confirm.
+- **G-10 (QR code):** Visual claim token encoding the order code; the **Collect** button completes the order.
+- **G-15 (Start new order):** Not included in MVP; sample orders come from the staff demo tool.
+- **PRODUCT/QTY panel:** Displays total quantity across `PREPARING` orders.
+- **Demo environment:** `localhost` only (secure context for Web Crypto PBKDF2), single browser tab, normal profile.
+
 ## D4: Storage failures on kvvfs (T-04 / DB-12)
 - Verified in-browser (Firefox, localhost:5173): a localStorage quota failure
   surfaces as SQLITE_IOERR (10) on COMMIT, mapped to kind 'unavailable'.

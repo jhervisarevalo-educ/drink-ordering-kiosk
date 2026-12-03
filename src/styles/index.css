@@ -1,0 +1,33 @@
+@import "tailwindcss";
+
+@theme {
+    /* Customer Kiosk palette*/
+    --color-kiosk-bg: #f5f2ee;
+    --color-kiosk-surface: #ffffff;
+    --color-kiosk-tile: #faf8f6;
+    --color-kiosk-border: #e5e1dc;
+    --color-kiosk-text: #1c1917;
+    --color-kiosk-muted: #57534e;
+    --color-kiosk-cta: #a9382b;
+    --color-kiosk-cta-hover: #8f2d22;
+
+    /* Order status tokens */
+    --color-status-ready: #1d8a4e;
+    --color-status-ready-soft: #dcfce7;
+    --color-status-preparing: #a17c22;
+    --color-status-preparing-soft: #fef3c7;
+    --color-status-alert: #dc2626;
+    --color-status-alert-soft: #fee2e2;
+
+    /* Kitchen board tokens*/
+    --color-kitchen-bg: #dfdfdf;
+    --color-kitchen-ticket-red: #f24e40;
+    --color-kitchen-ticket-green: #30c032;
+}
+
+body {
+    background-color: var(--color-kiosk-bg);
+    color: var(--color-kiosk-text);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    margin: 0;
+}
