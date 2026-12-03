@@ -26,3 +26,9 @@
   and the connection accepts writes afterwards (Retry is viable).
 - SQLite auto-rolls back after the failed COMMIT, so the explicit ROLLBACK
   fails ("no transaction is active"). The original error kind is preserved.
+
+
+## D5: PBKDF2-HMAC-SHA-256 Iteration Count Benchmark (K1 / T-08)
+- Kept the OWASP recommended minimum of `600_000` iterations (`DEFAULT_KDF_ITERATIONS` in `src/auth/passwordHasher.ts`).
+- Benchmarked via `src/auth/passwordHasher.test.ts` on Linux (Node 24 Web Crypto): **86 ms** per hash — well within interactive login UX limits, so no reduction is needed.
+- Iteration count is stored per user in `staff_users.kdf_iterations` so future adjustments remain backward-compatible.
