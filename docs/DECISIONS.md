@@ -3,8 +3,9 @@
 - All domain, data, auth, and persistence layers remain plain TypeScript.
 - `HashRouter` is used so the static `vite build` output works on any static host without server rewrite rules.
 
-## D2: Pinned SQLite WASM Version
+## D2: Pinned SQLite WASM Version & Supporting Dependencies
 - `@sqlite.org/sqlite-wasm` is pinned exactly to `3.54.1-build1` (no `^` or `~`) in `package.json`, per `SPIKE_REPORT.md` and Risk T-11.
+- `qrcode` (plus `@types/qrcode`) is added per Section 3.2 & Risk S-01 so the Customer **CLAIM FOOD** panel renders order-code QR codes completely offline with no external image/API calls.
 
 ## D3: Resolved Open Items (Section 16.3 Defaults)
 - **G-03 (Menu):** Use the 4-category Filipino fruit shake/dessert menu seeded in `src/db/seed/menuSeed.ts` (*Shakes*, *Season Fruit Specials*, *Fresh Fruit Desserts*, *Ready-To-Drink Juices*).
