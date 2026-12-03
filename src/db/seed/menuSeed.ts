@@ -62,7 +62,7 @@ const SEED_MENU: SeedCategory[] = [
 
 export function seedMenuIfEmpty(db: Db): void {
   db.transaction(() => {
-    const row = db.one<{ count: number }>('SELECT COUNT(*) AS n FROM menu_categories;');
+    const row = db.one<{ count: number }>('SELECT COUNT(*) AS count FROM menu_categories;');
 
     if(row && row.count > 0)
       return; // already seeded, do nothing
