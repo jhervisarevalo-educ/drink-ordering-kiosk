@@ -12,7 +12,7 @@ Every order state transition is strictly governed by a **Deterministic Finite Au
 
 $$M = (Q, \Sigma, \delta, q_0, F)$$
 
-- **States ($Q$):** `ORDERING` (start $q_0$), `PREPARING`, `READY`, `PICKED_UP` (accepting $F = \{\text{PICKED\_UP}\}$), `CANCELLED`
+- **States ($Q$):** `ORDERING` (start $q_0$), `PREPARING`, `READY`, `PICKED_UP` (accepting $F = \\{\\text{PICKED\\_UP}\\}$), `CANCELLED`
 - **Events ($\Sigma$):** `confirm`, `approve`, `collect`, `cancel`
 - **Valid Transitions (partial $\delta$):**
   - `ORDERING` + `confirm` → `PREPARING`
