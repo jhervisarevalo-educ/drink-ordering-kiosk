@@ -12,9 +12,9 @@ export function ProductTotalsPanel({ totals }: ProductTotalsPanelProps) {
   return (
     <aside
       aria-label="Aggregated product totals"
-      className="flex w-full shrink-0 flex-col overflow-hidden rounded-[25px] bg-white lg:h-[702px] lg:w-[277px]"
+      className="flex h-full w-[277px] shrink-0 flex-col overflow-hidden rounded-[30px] bg-white"
     >
-      <div className="flex items-center justify-between px-6 py-4">
+      <div className="flex shrink-0 items-center justify-between px-6 py-4">
         <span className="text-[18px] font-semibold tracking-wide text-black">
           PRODUCT
         </span>
@@ -24,7 +24,7 @@ export function ProductTotalsPanel({ totals }: ProductTotalsPanelProps) {
       </div>
 
       {/* Dynamic category sections from SQLite (never hardcoded menu labels) */}
-      <div className="flex-1 overflow-y-auto pb-4">
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-4">
         {groups.length === 0 ? (
           <div className="border-t border-black px-5 py-10 text-center">
             <p className="text-sm font-medium text-neutral-500">

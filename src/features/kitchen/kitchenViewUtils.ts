@@ -1,20 +1,14 @@
 // src/features/kitchen/kitchenViewUtils.ts
 import type { Order, OrderLine, ProductTotal } from '../../shared/types/order';
 
-/** Maximum ticket cards shown at once on the 3x2 Kitchen board. */
-export const MAX_VISIBLE_TICKETS = 6;
+/** Minimum ticket slots shown on the Kitchen board so the 3x2 grid holds its shape when sparse. */
+export const MIN_BOARD_SLOTS = 1;
 
 /**
- * Upper bound passed to `kitchenService.listTickets(...)` so the board can
- * show the 6 oldest PREPARING tickets and compute "+N waiting" without
- * changing the frozen KitchenService contract.
+ * Upper bound passed to `kitchenService.listTickets(...)` so the scrollable
+ * board renders all PREPARING tickets without changing the frozen KitchenService contract.
  */
 export const MAX_TICKET_FETCH = 1000;
-
-export interface TicketPartition {
-    visible: Order[];
-    waitingCount: number;
-}
 
 export interface ProductTotalGroup {
     categoryName: string;
@@ -51,15 +45,15 @@ export function isTicketAllChecked(order: Order): boolean {
     return order.lines.length > 0 && order.lines.every(isLineChecked);
 }
 
-/** Splits PREPARING orders into the visible 6-slot window and waiting count. */
-export function partitionTickets(
-    orders: Order[],
-    maxSlots: number = MAX_VISIBLE_TICKETS,
-): TicketPartition {
-    const safeSlots    = Math.max(0, maxSlots);
-    const visible      = orders.slice(0, safeSlots);
-    const waitingCount = Math.max(0, orders.length - safeSlots);
-    return { visible, waitingCount };
+/**
+ * Returns the number of grid slots to render: at least `minSlots` (6) when
+ * sparse, or the full `ticketCount` so all preparing orders are scrollable.
+ */
+export function getBoardSlotCount(
+    ticketCount: number,
+    minSlots: number = MIN_BOARD_SLOTS,
+): number {
+    return Math.max(0, minSlots, ticketCount);
 }
 
 /**

@@ -13,7 +13,6 @@ export function KitchenPage() {
   const session = authService.getSession();
   const {
     tickets,
-    waitingCount,
     productTotals,
     nowMs,
     notice,
@@ -28,10 +27,10 @@ export function KitchenPage() {
   };
 
   return (
-    <main className="min-h-screen bg-kitchen-bg px-4 py-6 text-black sm:px-6">
-      <div className="mx-auto max-w-[1201px] space-y-4">
+    <main className="flex h-dvh flex-col overflow-hidden bg-kitchen-bg px-4 py-6 text-black sm:px-6">
+      <div className="mx-auto flex min-h-0 w-full max-w-[1201px] flex-1 flex-col gap-4">
         {/* Compact utility header outside the Figma board frame */}
-        <header className="flex flex-wrap items-center justify-between gap-3">
+        <header className="flex shrink-0 flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2.5">
             <h1 className="text-lg font-bold tracking-tight text-black">
               Kitchen Board
@@ -39,11 +38,6 @@ export function KitchenPage() {
             {session && (
               <span className="rounded-full border border-black/20 bg-white px-2.5 py-0.5 text-xs font-semibold text-neutral-700">
                 Staff: {session.username}
-              </span>
-            )}
-            {waitingCount > 0 && (
-              <span className="rounded-full bg-kitchen-ticket-red px-2.5 py-0.5 text-xs font-bold text-white">
-                +{waitingCount} waiting
               </span>
             )}
           </div>
@@ -77,15 +71,17 @@ export function KitchenPage() {
 
         {/* Error / action notice banner */}
         {notice && (
-          <Notice
-            message={notice.message}
-            tone={notice.tone}
-            onDismiss={clearNotice}
-          />
+          <div className="shrink-0">
+            <Notice
+              message={notice.message}
+              tone={notice.tone}
+              onDismiss={clearNotice}
+            />
+          </div>
         )}
 
-        {/* Main rounded board container matching Figma Kitchen Side (10:40) */}
-        <div className="flex flex-col gap-6 rounded-[25px] border border-black p-4 lg:min-h-[730px] lg:flex-row lg:items-start">
+        {/* Main rounded board container*/}
+        <div className="flex min-h-0 flex-1 flex-row gap-6 overflow-hidden rounded-[20px] border border-black p-4">
           <ProductTotalsPanel totals={productTotals} />
           <TicketBoard
             tickets={tickets}

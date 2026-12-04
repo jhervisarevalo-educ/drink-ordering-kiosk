@@ -3,10 +3,10 @@ import { describe, expect, it } from 'vitest';
 import type { Order, OrderLine, ProductTotal } from '../../shared/types/order';
 import {
   formatElapsedTime,
+  getBoardSlotCount,
   groupProductTotals,
   isLineChecked,
   isTicketAllChecked,
-  partitionTickets,
 } from './kitchenViewUtils';
 
 function makeLine(overrides: Partial<OrderLine> = {}): OrderLine {
@@ -81,22 +81,17 @@ describe('kitchenViewUtils', () => {
     });
   });
 
-  describe('partitionTickets (KI-01 / G-14)', () => {
-    it('caps visible tickets at 6 and calculates waitingCount', () => {
-      const orders = Array.from({ length: 9 }, (_, i) => makeOrder(i + 1));
-      const { visible, waitingCount } = partitionTickets(orders);
-
-      expect(visible).toHaveLength(6);
-      expect(visible.map((o) => o.id)).toEqual([1, 2, 3, 4, 5, 6]);
-      expect(waitingCount).toBe(3);
+  describe('getBoardSlotCount (KI-01 / G-14)', () => {
+    it('returns at least 6 slots when 6 or fewer orders exist', () => {
+      expect(getBoardSlotCount(0)).toBe(6);
+      expect(getBoardSlotCount(2)).toBe(6);
+      expect(getBoardSlotCount(6)).toBe(6);
     });
 
-    it('returns waitingCount 0 when 6 or fewer orders exist', () => {
-      const orders = [makeOrder(1), makeOrder(2)];
-      expect(partitionTickets(orders)).toEqual({
-        visible: orders,
-        waitingCount: 0,
-      });
+    it('expands to the full ticket count when more than 6 orders exist', () => {
+      expect(getBoardSlotCount(7)).toBe(7);
+      expect(getBoardSlotCount(9)).toBe(9);
+      expect(getBoardSlotCount(12)).toBe(12);
     });
   });
 
