@@ -74,6 +74,7 @@ npm run lint       # Run ESLint
 | `/#/customer` | Public | Customer 3-panel kiosk (Menu, Cart, Order Status, Claim QR) |
 | `/#/kitchen/login` | Public | Kitchen staff login |
 | `/#/kitchen` | Staff only | Kitchen ticket board & product totals (protected by `RequireStaff`) |
+| `/#/mockUp` | Public | Isolated in-memory mockup preview (Customer, Kitchen, Login with fixture data; does not touch SQLite) |
 
 ---
 
@@ -100,20 +101,22 @@ food-ordering-kiosk/
 ├─ docs/
 │  ├─ DEVELOPMENT_PLAN.md       # Full architecture, DFA spec, schema, contracts, and task breakdown
 │  ├─ DECISIONS.md              # Architecture & open-item decisions (D1–D5)
+│  ├─ DFA.md                    # Formal 5-tuple DFA specification, state diagram, and defense notes
 │  └─ SPIKE_REPORT.md           # SQLite WASM + kvvfs validation results (DB-01..DB-08)
 ├─ public/
 ├─ src/
 │  ├─ main.tsx                  # Entry point
 │  ├─ app/
 │  │  ├─ App.tsx                # HashRouter + BootstrapGate + StorageErrorBoundary
-│  │  ├─ routes.tsx             # All app routes registered up front
-│  │  ├─ bootstrap.ts           # Startup: open SQLite -> migrate -> seed -> build services
-│  │  ├─ services.ts            # Composition root (real vs mock services via VITE_USE_MOCKS)
+│  │  ├─ routes.tsx             # All app routes registered up front (including /mockUp)
+│  │  ├─ bootstrap.ts           # Startup: open SQLite -> migrate -> seed -> build real services
+│  │  ├─ services.ts            # Composition root (real SQLite services + isolated mock services)
 │  │  ├─ serviceContext.ts      # React context for injected services
 │  │  ├─ BootstrapGate.tsx      # Loading / fatal startup error screen gate
 │  │  ├─ StorageErrorBoundary.tsx
 │  │  ├─ LandingPage.tsx
-│  │  └─ RoutePlaceholders.tsx
+│  │  ├─ MockUpPage.tsx         # In-memory fixture preview switcher at /#/mockUp
+│  │  └─ RoutePlaceholders.tsx  # 404 NotFoundPage
 │  ├─ shared/
 │  │  ├─ types/                 # order.ts, menu.ts, auth.ts, result.ts
 │  │  ├─ contracts/             # repositories.ts, services.ts (TypeScript interfaces)
@@ -130,22 +133,27 @@ food-ordering-kiosk/
 │  │  ├─ storage.ts             # kvvfs storage usage, persistence verification, clearStorage
 │  │  ├─ errors.ts              # StorageError & SQLite error code mapping
 │  │  ├─ migrations/            # index.ts runner, 001_init.ts schema, migrations.test.ts
-│  │  └─ seed/                  # menuSeed.ts (and upcoming staffSeed.ts)
+│  │  └─ seed/                  # menuSeed.ts (7-category Fruitas menu) & staffSeed.ts
 │  ├─ data/
 │  │  ├─ menuRepository.ts      # Customer menu SQL queries
 │  │  ├─ orderRepository.ts     # Customer order SQL queries
+│  │  ├─ kitchenOrderQueries.ts # Kitchen board & product-totals SQL queries
+│  │  ├─ staffRepository.ts     # Staff user SQL queries
 │  │  ├─ index.ts               # Composes repositories
 │  │  ├─ repositories.test.ts   # Repository contract parity tests
-│  │  └─ mock/                  # In-memory mock repositories
+│  │  └─ mock/                  # In-memory mock repositories (tests & /#/mockUp)
 │  ├─ auth/
 │  │  ├─ passwordHasher.ts      # Web Crypto PBKDF2-HMAC-SHA-256 + constant-time compare (K1)
-│  │  └─ passwordHasher.test.ts # AU-07, AU-08 & iteration timing benchmark
+│  │  ├─ authService.ts         # Staff login, logout, and SQLite role verification (K2)
+│  │  ├─ RequireStaff.tsx       # Kitchen route guard (K4)
+│  │  └─ session.ts / authConfig.ts
 │  ├─ features/
 │  │  ├─ customer/              # CustomerPage, customerOrderService, components/, hooks/
-│  │  └─ kitchen/               # (In progress) Kitchen board, login, service, queries
+│  │  └─ kitchen/               # KitchenPage, LoginPage, kitchenService, kitchenDemoService, components/
 │  └─ styles/
 │     └─ index.css              # Tailwind import and wireframe design tokens
 └─ tests/
+   ├─ integration/              # Cross-feature system integration tests (IT-01..IT-06)
    └─ manual/                   # Browser kvvfs & storage-failure manual checks
 ```
 
@@ -157,4 +165,4 @@ food-ordering-kiosk/
 - **Dev vs. Preview have separate databases:** `http://localhost:5173` (`npm run dev`) and `http://localhost:4173` (`npm run preview`) are different browser origins with separate `localStorage` data.
 - **Use `localhost` for Kitchen login:** `crypto.subtle` (Web Crypto PBKDF2) is only available in secure contexts (`http://localhost` or HTTPS), not plain HTTP LAN IPs (`http://192.168.x.x`).
 - **Normal browser profile required:** Incognito/private modes may restrict or wipe `localStorage`.
-- **Resetting local data:** Clear site data for the origin in browser DevTools (or use the staff Reset button once enabled).
+- **Resetting local data:** Clear site data for the origin in browser DevTools, or sign in to `/#/kitchen` and use the staff **Reset DB** button.
