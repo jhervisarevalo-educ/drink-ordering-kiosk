@@ -1,23 +1,30 @@
 // src/app/services.ts
+import { createAuthService } from '../auth/authService';
+import { createMockAuthService } from '../auth/mock/mockAuthService';
 import {
   createCustomerOrderQueries,
   createMenuRepository,
   createOrderRepository,
 } from '../data';
+import { createKitchenOrderQueries } from '../data/kitchenOrderQueries';
 import { createMockMenuRepository } from '../data/mock/mockMenuRepository';
 import {
   createMockOrderRepository,
   type MockOrderFixture,
 } from '../data/mock/mockOrderRepository';
+import { createStaffRepository } from '../data/staffRepository';
 import type { Db } from '../db/database';
 import { createOrderWorkflow } from '../domain/orderWorkflow';
 import {
   createBrowserActiveOrderStore,
   createCustomerOrderService,
 } from '../features/customer/customerOrderService';
+import { createKitchenService } from '../features/kitchen/kitchenService';
 import type { MenuRepository } from '../shared/contracts/repositories';
 import type {
+  AuthService,
   CustomerOrderService,
+  KitchenService,
   OrderWorkflow,
 } from '../shared/contracts/services';
 import { systemClock, type Clock } from '../shared/utils/clock';
@@ -26,9 +33,8 @@ export interface AppServices {
   menuRepo: MenuRepository;
   orderWorkflow: OrderWorkflow;
   customerOrderService: CustomerOrderService;
-  // Member B service slots (wired in K2/K5/I1):
-  // kitchenService?: KitchenService;
-  // authService?: AuthService;
+  kitchenService: KitchenService;
+  authService: AuthService;
 }
 
 const DEFAULT_MOCK_FIXTURES: MockOrderFixture[] = [
@@ -72,7 +78,7 @@ export function createRealServices(
   clock: Clock = systemClock,
 ): AppServices {
   const menuRepo = createMenuRepository(db);
-  const orderRepo = createOrderRepository(createCustomerOrderQueries(db, clock));
+  const orderRepo = createOrderRepository(createCustomerOrderQueries(db, clock), createKitchenOrderQueries(db));
   const orderWorkflow = createOrderWorkflow(db, orderRepo, clock);
   const customerOrderService = createCustomerOrderService({
     db,
@@ -82,10 +88,16 @@ export function createRealServices(
     activeStore: createBrowserActiveOrderStore(),
   });
 
+  const staffRepo = createStaffRepository(db);
+  const authService = createAuthService({ staffRepo, clock });
+  const kitchenService = createKitchenService({ orderRepo, orderWorkflow });
+
   return {
     menuRepo,
     orderWorkflow,
     customerOrderService,
+    kitchenService,
+    authService,
   };
 }
 
@@ -108,9 +120,14 @@ export function createMockServices(clock: Clock = systemClock): AppServices {
     activeStore: createBrowserActiveOrderStore(),
   });
 
+  const authService = createMockAuthService({ clock });
+  const kitchenService = createKitchenService({ orderRepo, orderWorkflow });
+
   return {
     menuRepo,
     orderWorkflow,
     customerOrderService,
+    kitchenService,
+    authService,
   };
 }

@@ -17,6 +17,9 @@ describe('F8 bootstrap startup and storage failure handling', () => {
       expect(res.mode).toBe('memory');
       expect(res.persistenceOk).toBe(true);
       expect(res.services.menuRepo.listCategories()).toHaveLength(4);
+      const login = await res.services.authService.login('kitchen', 'kitchen-demo-2026');
+      expect(login.ok).toBe(true);
+      expect(res.services.kitchenService.listTickets(6)).toEqual([]);
     }
   });
 

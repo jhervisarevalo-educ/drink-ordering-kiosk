@@ -2,6 +2,7 @@
 import { StorageError, toStorageError } from '../db/errors';
 import { migrate } from '../db/migrations';
 import { seedMenuIfEmpty } from '../db/seed/menuSeed';
+import { seedStaffIfEmpty } from '../db/seed/staffSeed';
 import {
   closeDatabase,
   openDatabase,
@@ -54,7 +55,7 @@ export async function bootstrap(
     const { db, persistenceOk } = await open(mode);
     migrate(db);
     seedMenuIfEmpty(db);
-    // Member B hook (K9): seedStaffIfEmpty(db) will be called here.
+    await seedStaffIfEmpty(db);
 
     const services = createRealServices(db);
     return {
