@@ -10,10 +10,10 @@ export interface CategoryRailProps {
 const CATEGORY_ACCENTS = [
   'bg-amber-100 text-amber-800',
   'bg-orange-100 text-orange-800',
-  'bg-yellow-100 text-yellow-800',
   'bg-rose-100 text-rose-800',
-  'bg-pink-100 text-pink-800',
   'bg-emerald-100 text-emerald-800',
+  'bg-yellow-100 text-yellow-800',
+  'bg-teal-100 text-teal-800',
   'bg-lime-100 text-lime-800',
 ];
 
@@ -33,53 +33,59 @@ export function CategoryRail({
   return (
     <nav
       aria-label="Menu categories"
-      className="flex flex-row gap-2.5 overflow-x-auto p-1.5 pb-2 overscroll-contain sm:h-full sm:min-h-0 sm:w-[116px] sm:shrink-0 sm:flex-col sm:overflow-x-hidden sm:overflow-y-auto sm:p-1.5 sm:pr-2 xl:w-[132px]"
+      className="kiosk-scrollbar overflow-x-auto pb-2 overscroll-contain sm:h-full sm:min-h-0 sm:w-[126px] sm:shrink-0 sm:overflow-x-hidden sm:overflow-y-auto sm:pb-0 sm:pl-2 sm:pr-0.5 sm:[direction:rtl] xl:w-[142px]"
     >
-      {categories.map((category, index) => {
-        const isSelected = category.id === selectedCategoryId;
-        const accent = CATEGORY_ACCENTS[index % CATEGORY_ACCENTS.length];
+      <div className="flex flex-row gap-2.5 p-0.5 sm:flex-col sm:[direction:ltr]">
+        {categories.map((category, index) => {
+          const isSelected = category.id === selectedCategoryId;
+          const accent = CATEGORY_ACCENTS[index % CATEGORY_ACCENTS.length];
 
-        return (
-          <button
-            key={category.id}
-            type="button"
-            onClick={() => onSelect(category.id)}
-            aria-pressed={isSelected}
-            className={[
-              'flex shrink-0 flex-col items-center justify-center gap-1.5 rounded-xl border p-2.5 text-center transition min-w-[100px] sm:min-w-0 sm:min-h-[84px]',
-              'focus:outline-none focus:ring-2 focus:ring-kiosk-cta',
-              isSelected
-                ? 'border-kiosk-cta bg-kiosk-cta/5 shadow-sm'
-                : 'border-kiosk-border bg-kiosk-tile hover:border-kiosk-cta/50 hover:bg-kiosk-surface',
-            ].join(' ')}
-          >
-            {category.imagePath ? (
-              <img
-                src={category.imagePath}
-                alt={category.name}
-                loading="lazy"
-                decoding="async"
-                className="h-12 w-12 rounded-lg object-cover"
-              />
-            ) : (
-              <span
-                aria-hidden="true"
-                className={`flex h-10 w-10 items-center justify-center rounded-full text-xs font-bold ${accent}`}
-              >
-                {getInitials(category.name)}
-              </span>
-            )}
-            <span
+          return (
+            <button
+              key={category.id}
+              type="button"
+              onClick={() => onSelect(category.id)}
+              aria-pressed={isSelected}
               className={[
-                'text-xs font-semibold leading-tight',
-                isSelected ? 'text-kiosk-cta' : 'text-kiosk-text',
+                'flex h-[138px] w-[112px] shrink-0 flex-col items-center justify-center gap-2.5 rounded-2xl border-2 px-2.5 py-3 text-center transition-transform duration-100 active:scale-[0.96] sm:w-full xl:h-[152px]',
+                isSelected
+                  ? 'border-kiosk-cta bg-kiosk-cta text-white shadow-kiosk-cta'
+                  : 'border-kiosk-border bg-kiosk-tile text-kiosk-text shadow-kiosk-card active:bg-kiosk-bg',
               ].join(' ')}
             >
-              {category.name}
-            </span>
-          </button>
-        );
-      })}
+              {category.imagePath ? (
+                <img
+                  src={category.imagePath}
+                  alt={category.name}
+                  loading="lazy"
+                  decoding="async"
+                  className={[
+                    'h-16 w-16 shrink-0 rounded-xl object-cover xl:h-[72px] xl:w-[72px]',
+                    isSelected ? 'bg-white p-0.5 shadow-xs' : '',
+                  ]
+                    .filter(Boolean)
+                    .join(' ')}
+                />
+              ) : (
+                <span
+                  aria-hidden="true"
+                  className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-full text-sm font-extrabold ${accent}`}
+                >
+                  {getInitials(category.name)}
+                </span>
+              )}
+              <span
+                className={[
+                  'font-display text-[13px] font-extrabold leading-snug xl:text-sm',
+                  isSelected ? 'text-white' : 'text-kiosk-text',
+                ].join(' ')}
+              >
+                {category.name}
+              </span>
+            </button>
+          );
+        })}
+      </div>
     </nav>
   );
 }

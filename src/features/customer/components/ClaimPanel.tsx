@@ -48,7 +48,7 @@ export function ClaimPanel({ order, onCollect }: ClaimPanelProps) {
   return (
     <aside
       aria-label="Order claiming"
-      className="flex flex-col items-center justify-between gap-4 rounded-2xl border border-kiosk-border/60 bg-kiosk-surface p-4 text-center shadow-sm lg:h-full lg:min-h-0 lg:overflow-y-auto overscroll-contain xl:p-6"
+      className="flex flex-col items-center justify-between gap-4 rounded-3xl border-2 border-kiosk-border/80 bg-kiosk-surface p-5 text-center shadow-kiosk-panel lg:h-full lg:min-h-0 lg:overflow-y-auto overscroll-contain xl:p-6"
     >
       <h2 className="shrink-0 pt-1 text-lg font-extrabold uppercase tracking-wider text-kiosk-text">
         CLAIM FOOD

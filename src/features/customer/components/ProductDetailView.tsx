@@ -1,13 +1,11 @@
 // src/features/customer/components/ProductDetailView.tsx
 import { useState } from 'react';
 import type { MenuItem } from '../../../shared/types/menu';
-import { Button } from '../../../shared/ui/Button';
 import { getItemDescription } from '../menuDescriptions';
 
 export interface ProductDetailViewProps {
   item: MenuItem;
   categoryName: string;
-  existingQty: number;
   onAddToBasket: (item: MenuItem, quantityToAdd: number) => void;
   onBack: () => void;
 }
@@ -30,7 +28,6 @@ function getItemBadge(name: string): string {
 export function ProductDetailView({
   item,
   categoryName,
-  existingQty,
   onAddToBasket,
   onBack,
 }: ProductDetailViewProps) {
@@ -41,96 +38,102 @@ export function ProductDetailView({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col justify-between gap-4">
-      {/* Top navigation bar */}
-      <div className="flex shrink-0 items-center justify-between gap-3 border-b border-kiosk-border pb-3">
-        <Button variant="secondary" size="sm" onClick={onBack}>
-          &larr; Back to Menu
-        </Button>
-
-        <div className="flex items-center gap-2">
-          <span className="rounded-full bg-kiosk-tile border border-kiosk-border px-2.5 py-1 text-xs font-semibold text-kiosk-muted">
-            {categoryName}
-          </span>
-          {existingQty > 0 && (
-            <span className="rounded-full bg-status-ready-soft px-2.5 py-1 text-xs font-semibold text-status-ready">
-              {existingQty} in basket
-            </span>
-          )}
-        </div>
-      </div>
-
-      {/* Product image, description, and quantity picker (Figma 17:202 proportions) */}
-      <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-5 overflow-y-auto px-2 py-2 text-center">
-        {item.imagePath ? (
-          <img
-            src={item.imagePath}
-            alt={item.name}
-            className="h-44 w-44 rounded-2xl border border-kiosk-border object-cover shadow-xs sm:h-52 sm:w-52"
-          />
-        ) : (
-          <div
-            aria-hidden="true"
-            className={`flex h-44 w-44 items-center justify-center rounded-3xl border border-kiosk-border/60 text-5xl font-extrabold shadow-xs sm:h-52 sm:w-52 ${swatch}`}
-          >
-            {getItemBadge(item.name)}
-          </div>
-        )}
-
-        <div className="max-w-md space-y-2">
-          <h2 className="text-2xl font-bold tracking-tight text-kiosk-text">
-            {item.name}
-          </h2>
-          <p className="text-sm leading-relaxed text-kiosk-muted">
-            {description}
-          </p>
-        </div>
-
-        {/* Quantity stepper */}
-        <div className="flex flex-col items-center gap-2 pt-1">
-          <span className="text-xs font-semibold uppercase tracking-wider text-kiosk-muted">
-            Quantity
-          </span>
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              aria-label="Decrease quantity"
-              disabled={quantity <= 1}
-              onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-              className="flex h-10 w-10 items-center justify-center rounded-xl border border-kiosk-border bg-kiosk-surface text-xl font-bold text-kiosk-text transition hover:bg-kiosk-bg focus:outline-none focus:ring-2 focus:ring-kiosk-cta disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              &minus;
-            </button>
-            <span
-              aria-label="Selected quantity"
-              className="flex h-10 min-w-12 items-center justify-center rounded-xl bg-kiosk-bg px-3 text-lg font-bold text-kiosk-text"
-            >
-              {quantity}
-            </span>
-            <button
-              type="button"
-              aria-label="Increase quantity"
-              onClick={() => setQuantity((q) => q + 1)}
-              className="flex h-10 w-10 items-center justify-center rounded-xl border border-kiosk-border bg-kiosk-surface text-xl font-bold text-kiosk-text transition hover:bg-kiosk-bg focus:outline-none focus:ring-2 focus:ring-kiosk-cta"
-            >
-              +
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* Bottom confirmation bar */}
-      <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-t border-kiosk-border pt-4">
-        <Button variant="secondary" size="md" onClick={onBack}>
-          Cancel
-        </Button>
-
-        <Button
-          variant="primary"
-          size="lg"
-          onClick={() => onAddToBasket(item, quantity)}
+      {/* Top bar */}
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b-2 border-kiosk-border/70 pb-3.5">
+        <button
+          type="button"
+          onClick={onBack}
+          className="inline-flex min-h-[48px] items-center gap-2 rounded-2xl border-2 border-kiosk-border bg-kiosk-tile px-4 font-display text-kiosk-body font-extrabold text-kiosk-text transition-transform duration-100 active:scale-[0.97] active:bg-kiosk-bg"
         >
-          Add {quantity} to Basket
-        </Button>
+          <span aria-hidden="true">&larr;</span>
+          <span>Back to Menu</span>
+        </button>
+
+        <span className="rounded-full border border-kiosk-border bg-kiosk-bg px-3.5 py-1.5 text-kiosk-meta font-bold text-kiosk-text">
+          {categoryName}
+        </span>
+      </div>
+
+      {/* Centered hero product showcase */}
+      <div className="kiosk-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain pl-2 pr-1 [direction:rtl]">
+        <div className="flex min-h-full flex-col items-center justify-center gap-5 px-2 py-2 text-center [direction:ltr]">
+          {item.imagePath ? (
+            <div className="h-52 w-52 shrink-0 overflow-hidden rounded-3xl border-2 border-kiosk-border bg-kiosk-tile shadow-kiosk-card sm:h-60 sm:w-60 xl:h-64 xl:w-64">
+              <img
+                src={item.imagePath}
+                alt={item.name}
+                className="h-full w-full object-cover"
+              />
+            </div>
+          ) : (
+            <div
+              aria-hidden="true"
+              className={`flex h-52 w-52 shrink-0 items-center justify-center rounded-3xl border-2 border-kiosk-border text-5xl font-extrabold shadow-kiosk-card sm:h-60 sm:w-60 xl:h-64 xl:w-64 ${swatch}`}
+            >
+              {getItemBadge(item.name)}
+            </div>
+          )}
+
+          <div className="max-w-md space-y-2">
+            <h2 className="font-display text-3xl font-extrabold tracking-tight text-kiosk-text">
+              {item.name}
+            </h2>
+            <p className="text-kiosk-body font-medium leading-relaxed text-kiosk-muted">
+              {description}
+            </p>
+          </div>
+
+          {/* Chunky touchscreen quantity stepper */}
+          <div className="flex flex-col items-center gap-2 pt-1">
+            <span className="text-kiosk-meta font-bold uppercase tracking-wider text-kiosk-muted">
+              Quantity
+            </span>
+            <div className="inline-flex items-center gap-3 rounded-2xl border-2 border-kiosk-border bg-kiosk-tile p-2 shadow-kiosk-card">
+              <button
+                type="button"
+                aria-label="Decrease quantity"
+                disabled={quantity <= 1}
+                onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                className="flex h-14 w-14 items-center justify-center rounded-xl border-2 border-kiosk-border bg-kiosk-surface text-2xl font-extrabold text-kiosk-text transition-transform duration-100 active:scale-95 active:bg-kiosk-bg disabled:opacity-35"
+              >
+                &minus;
+              </button>
+              <span
+                aria-label="Selected quantity"
+                className="flex h-14 min-w-[64px] items-center justify-center px-3 font-display text-2xl font-extrabold tabular-nums text-kiosk-text"
+              >
+                {quantity}
+              </span>
+              <button
+                type="button"
+                aria-label="Increase quantity"
+                onClick={() => setQuantity((q) => q + 1)}
+                className="flex h-14 w-14 items-center justify-center rounded-xl bg-kiosk-cta text-2xl font-extrabold text-white shadow-xs transition-transform duration-100 active:scale-95 active:bg-kiosk-cta-pressed"
+              >
+                +
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Prominent bottom action bar */}
+      <div className="flex shrink-0 items-center gap-3 border-t-2 border-kiosk-border/70 pt-4">
+        <button
+          type="button"
+          onClick={onBack}
+          className="inline-flex min-h-[58px] items-center justify-center rounded-2xl border-2 border-kiosk-border bg-kiosk-tile px-6 font-display text-kiosk-body font-extrabold text-kiosk-text transition-transform duration-100 active:scale-[0.97] active:bg-kiosk-bg"
+        >
+          Cancel
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onAddToBasket(item, quantity)}
+          className="inline-flex min-h-[58px] flex-1 items-center justify-center gap-3 rounded-2xl bg-kiosk-cta px-6 font-display text-lg font-extrabold text-white shadow-kiosk-cta transition-transform duration-100 active:scale-[0.98] active:bg-kiosk-cta-pressed"
+        >
+          <span>Add to Basket</span>
+        </button>
       </div>
     </div>
   );

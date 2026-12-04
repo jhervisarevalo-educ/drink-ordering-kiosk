@@ -13,7 +13,7 @@ export function StatusPanel({
   return (
     <aside
       aria-label="Order tracking"
-      className="flex flex-col rounded-2xl border border-kiosk-border/60 bg-kiosk-surface p-4 shadow-sm lg:h-full lg:min-h-0 lg:overflow-hidden xl:p-6"
+      className="flex flex-col rounded-3xl border-2 border-kiosk-border/80 bg-kiosk-surface p-5 shadow-kiosk-panel lg:h-full lg:min-h-0 lg:overflow-hidden xl:p-6"
     >
       {/* Top half: Preparing */}
       <section className="min-h-0 max-h-56 flex-1 overflow-y-auto overscroll-contain pb-4 lg:max-h-none">

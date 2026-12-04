@@ -58,15 +58,6 @@ export function CustomerPage() {
     return map;
   }, [categories, menuRepo]);
 
-  const quantitiesByItemId = useMemo(() => {
-    const map: Record<number, number> = {};
-    if (!order || order.status !== 'ORDERING') return map;
-    for (const line of order.lines) {
-      map[line.menuItemId] = line.quantity;
-    }
-    return map;
-  }, [order]);
-
   const totalCartItems = useMemo(() => {
     if (!order) return 0;
     return order.lines.reduce((sum, line) => sum + line.quantity, 0);
@@ -112,35 +103,44 @@ export function CustomerPage() {
   };
 
   return (
-    <main className="flex min-h-dvh flex-col bg-kiosk-bg px-4 py-4 text-kiosk-text sm:px-6 lg:h-dvh lg:overflow-hidden lg:px-8 lg:py-5">
-      <div className="mx-auto flex w-full max-w-[1270px] flex-1 flex-col gap-3 lg:min-h-0">
-        {/* Compact kiosk header */}
-        <header className="flex shrink-0 flex-wrap items-center justify-between gap-3">
+    <main className="flex min-h-dvh flex-col bg-gradient-to-br from-kiosk-bg-accent via-kiosk-bg to-[#e9dcc9] px-4 py-4 text-kiosk-text sm:px-6 lg:h-dvh lg:overflow-hidden lg:px-7 lg:py-5">
+      <div className="mx-auto flex w-full max-w-[1400px] flex-1 flex-col gap-4 lg:min-h-0">
+        {/* Kiosk header strip */}
+        <header className="flex shrink-0 flex-wrap items-center justify-between gap-3 rounded-2xl border border-kiosk-border/80 bg-kiosk-surface/95 px-5 py-3 shadow-kiosk-card">
           <div className="flex items-center gap-3">
-            <h1 className="text-lg font-bold tracking-tight text-kiosk-text">
+            <span
+              aria-hidden="true"
+              className="h-3.5 w-3.5 rounded-full bg-fruit-mango shadow-xs"
+            />
+            <h1 className="font-display text-kiosk-heading font-extrabold tracking-tight text-kiosk-text">
               Customer Kiosk
             </h1>
             {order && (
-              <span className="rounded-full bg-kiosk-surface border border-kiosk-border px-2.5 py-0.5 font-mono text-xs font-semibold text-kiosk-muted">
-                Active: {order.code}
+              <span className="rounded-full border border-kiosk-border bg-kiosk-bg px-3 py-1 font-mono text-kiosk-meta font-bold text-kiosk-text">
+                Order #{order.code}
               </span>
             )}
           </div>
 
-          <nav aria-label="Kiosk navigation" className="flex items-center gap-3 text-xs font-medium text-kiosk-muted">
-            <Link to="/" className="hover:text-kiosk-text underline-offset-4 hover:underline">
+          <nav aria-label="Kiosk navigation" className="flex items-center gap-2.5">
+            <Link
+              to="/"
+              className="inline-flex min-h-[44px] items-center rounded-xl border border-kiosk-border bg-kiosk-tile px-4 text-kiosk-meta font-bold text-kiosk-text active:bg-kiosk-bg"
+            >
               Home
             </Link>
-            <span aria-hidden="true">&middot;</span>
-            <Link to="/kitchen" className="hover:text-kiosk-text underline-offset-4 hover:underline">
-              Kitchen Board
+            <Link
+              to="/kitchen"
+              className="inline-flex min-h-[44px] items-center rounded-xl border border-kiosk-border bg-kiosk-tile px-4 text-kiosk-meta font-bold text-kiosk-text active:bg-kiosk-bg"
+            >
+              Kitchen
             </Link>
           </nav>
         </header>
 
-        {/* Notice banner for DFA rejections & confirmations */}
+        {/* Floating toast notice (no layout shift) */}
         {notice && (
-          <div className="shrink-0">
+          <div className="fixed left-1/2 top-5 z-50 w-[min(92vw,540px)] -translate-x-1/2">
             <Notice
               message={notice.message}
               tone={notice.tone}
@@ -149,8 +149,8 @@ export function CustomerPage() {
           </div>
         )}
 
-        {/* Three-panel landscape kiosk matching Figma Wireframe (6:13) */}
-        <div className="grid grid-cols-1 gap-5 lg:min-h-0 lg:flex-1 lg:grid-cols-[230px_minmax(0,1fr)_240px] lg:items-stretch xl:gap-6 xl:grid-cols-[282px_minmax(0,1fr)_282px]">
+        {/* Three-panel landscape kiosk */}
+        <div className="grid grid-cols-1 gap-5 lg:min-h-0 lg:flex-1 lg:grid-cols-[250px_minmax(0,1fr)_260px] lg:items-stretch xl:gap-6 xl:grid-cols-[290px_minmax(0,1fr)_290px]">
           {/* Left Panel: Preparing & Now Serving */}
           <StatusPanel
             preparing={board.preparing}
@@ -158,13 +158,13 @@ export function CustomerPage() {
             activeOrderCode={order?.code ?? null}
           />
 
-          {/* Center Panel: Menu / Cart / Order Status */}
+          {/* Center Panel: Menu / Product Detail / Cart / Order Status */}
           <section
             aria-label="Order workspace"
-            className="flex min-h-[520px] flex-col rounded-2xl border border-kiosk-border/60 bg-kiosk-surface p-4 shadow-sm sm:p-5 lg:h-full lg:min-h-0 lg:overflow-hidden xl:p-6"
+            className="flex min-h-[540px] flex-col rounded-3xl border-2 border-kiosk-border/80 bg-kiosk-surface p-5 shadow-kiosk-panel lg:h-full lg:min-h-0 lg:overflow-hidden xl:p-6"
           >
             {effectiveMode === 'menu' && (
-              <div className="flex min-h-0 flex-1 flex-col gap-4 sm:flex-row">
+              <div className="flex min-h-0 flex-1 flex-col gap-5 sm:flex-row">
                 <CategoryRail
                   categories={categories}
                   selectedCategoryId={activeCategoryId}
@@ -175,13 +175,14 @@ export function CustomerPage() {
                 />
 
                 <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-3">
-                  <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2.5 py-2">
-                    <MenuGrid
-                      items={items}
-                      quantitiesByItemId={quantitiesByItemId}
-                      disabled={order !== null && order.status !== 'ORDERING'}
-                      onSelectItem={handleSelectItem}
-                    />
+                  <div className="kiosk-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain pl-2 pr-1 py-1 [direction:rtl]">
+                    <div className="[direction:ltr]">
+                      <MenuGrid
+                        items={items}
+                        disabled={order !== null && order.status !== 'ORDERING'}
+                        onSelectItem={handleSelectItem}
+                      />
+                    </div>
                   </div>
 
                   <div className="shrink-0">
@@ -202,7 +203,6 @@ export function CustomerPage() {
                 key={selectedItem.id}
                 item={selectedItem}
                 categoryName={activeCategoryName}
-                existingQty={quantitiesByItemId[selectedItem.id] ?? 0}
                 onAddToBasket={handleAddToBasket}
                 onBack={() => {
                   clearNotice();
@@ -231,6 +231,7 @@ export function CustomerPage() {
             {effectiveMode === 'status' && order && (
               <OrderStatusView
                 order={order}
+                imagePathByItemId={imagePathByItemId}
                 onConfirm={handleConfirm}
                 onCancel={handleCancel}
                 onCollect={handleCollect}

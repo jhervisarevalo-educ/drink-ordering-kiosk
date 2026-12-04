@@ -3,7 +3,6 @@ import type { MenuItem } from '../../../shared/types/menu';
 
 export interface MenuGridProps {
   items: MenuItem[];
-  quantitiesByItemId: Record<number, number>;
   disabled?: boolean;
   onSelectItem: (item: MenuItem) => void;
 }
@@ -25,22 +24,20 @@ function getItemBadge(name: string): string {
 
 export function MenuGrid({
   items,
-  quantitiesByItemId,
   disabled = false,
   onSelectItem,
 }: MenuGridProps) {
   if (items.length === 0) {
     return (
-      <div className="flex flex-1 items-center justify-center rounded-xl border border-dashed border-kiosk-border p-8 text-sm text-kiosk-muted">
+      <div className="flex flex-1 items-center justify-center rounded-2xl border-2 border-dashed border-kiosk-border bg-kiosk-tile p-8 text-kiosk-body font-semibold text-kiosk-muted">
         No menu items in this category.
       </div>
     );
   }
 
   return (
-    <div className="grid grid-cols-2 content-start gap-3 sm:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3">
+    <div className="grid grid-cols-2 content-start gap-3.5 sm:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3">
       {items.map((item) => {
-        const qty = quantitiesByItemId[item.id] ?? 0;
         const swatch = ITEM_SWATCHES[item.id % ITEM_SWATCHES.length];
 
         return (
@@ -49,44 +46,34 @@ export function MenuGrid({
             type="button"
             disabled={disabled}
             onClick={() => onSelectItem(item)}
-            className={[
-              'relative flex min-h-[124px] flex-col items-center justify-between gap-2 rounded-xl border p-3 text-center transition xl:min-h-[136px]',
-              'focus:outline-none focus:ring-2 focus:ring-kiosk-cta',
-              'disabled:cursor-not-allowed disabled:opacity-50',
-              qty > 0
-                ? 'border-kiosk-cta/60 bg-kiosk-surface shadow-sm'
-                : 'border-kiosk-border bg-kiosk-tile hover:border-kiosk-cta/50 hover:bg-kiosk-surface hover:shadow-xs',
-            ].join(' ')}
+            className="relative flex flex-col overflow-hidden rounded-2xl border-2 border-kiosk-border bg-kiosk-surface text-center shadow-kiosk-card transition-transform duration-100 active:scale-[0.96] active:border-kiosk-cta disabled:opacity-50"
           >
-            {qty > 0 && (
-              <span
-                aria-label={`${qty} in cart`}
-                className="absolute -right-1.5 -top-1.5 flex h-6 min-w-6 items-center justify-center rounded-full bg-kiosk-text px-1.5 text-xs font-bold text-white shadow-xs"
-              >
-                {qty}
-              </span>
-            )}
+            {/* Full-bleed studio product photo taking almost the entire card */}
+            <div className="relative aspect-square w-full overflow-hidden bg-kiosk-tile">
+              {item.imagePath ? (
+                <img
+                  src={item.imagePath}
+                  alt={item.name}
+                  loading="lazy"
+                  decoding="async"
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                <div
+                  aria-hidden="true"
+                  className={`flex h-full w-full items-center justify-center text-3xl font-extrabold ${swatch}`}
+                >
+                  {getItemBadge(item.name)}
+                </div>
+              )}
+            </div>
 
-            {item.imagePath ? (
-              <img
-                src={item.imagePath}
-                alt={item.name}
-                loading="lazy"
-                decoding="async"
-                className="h-14 w-14 rounded-lg object-cover xl:h-16 xl:w-16"
-              />
-            ) : (
-              <span
-                aria-hidden="true"
-                className={`mt-1 flex h-12 w-12 items-center justify-center rounded-2xl text-sm font-bold xl:h-14 xl:w-14 xl:text-base ${swatch}`}
-              >
-                {getItemBadge(item.name)}
+            {/* Uniform bold arm's-length title footer */}
+            <div className="flex min-h-[52px] w-full items-center justify-center border-t border-kiosk-border/50 bg-kiosk-surface px-2.5 py-2">
+              <span className="font-display text-kiosk-card font-extrabold leading-tight text-kiosk-text">
+                {item.name}
               </span>
-            )}
-
-            <span className="text-xs font-semibold leading-snug text-kiosk-text">
-              {item.name}
-            </span>
+            </div>
           </button>
         );
       })}

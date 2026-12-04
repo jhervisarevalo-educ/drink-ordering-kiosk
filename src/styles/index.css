@@ -1,33 +1,96 @@
 @import "tailwindcss";
 
 @theme {
-    /* Customer Kiosk palette*/
-    --color-kiosk-bg: #f5f2ee;
-    --color-kiosk-surface: #ffffff;
-    --color-kiosk-tile: #faf8f6;
-    --color-kiosk-border: #e5e1dc;
-    --color-kiosk-text: #1c1917;
-    --color-kiosk-muted: #57534e;
-    --color-kiosk-cta: #a9382b;
-    --color-kiosk-cta-hover: #8f2d22;
+  /* Customer Kiosk — Warm Tropical Cream & Berry Palette */
+  --color-kiosk-bg: #f3eadc;
+  --color-kiosk-bg-accent: #fbe9cf;
+  --color-kiosk-surface: #ffffff;
+  --color-kiosk-tile: #faf8f6;
+  --color-kiosk-border: #e2d5c3;
+  --color-kiosk-text: #1f1610;
+  --color-kiosk-muted: #665548;
 
-    /* Order status tokens */
-    --color-status-ready: #1d8a4e;
-    --color-status-ready-soft: #dcfce7;
-    --color-status-preparing: #a17c22;
-    --color-status-preparing-soft: #fef3c7;
-    --color-status-alert: #dc2626;
-    --color-status-alert-soft: #fee2e2;
+  /* Primary Accent — Juicy Brick / Berry Red */
+  --color-kiosk-cta: #b8332a;
+  --color-kiosk-cta-pressed: #8e241d;
+  --color-kiosk-cta-hover: #8e241d;
+  --color-kiosk-cta-soft: #fdebe8;
 
-    /* Kitchen board tokens*/
-    --color-kitchen-bg: #dfdfdf;
-    --color-kitchen-ticket-red: #f24e40;
-    --color-kitchen-ticket-green: #30c032;
+  /* Fruity Tropical Accents */
+  --color-fruit-mango: #f59e0b;
+  --color-fruit-mango-soft: #fef3c7;
+  --color-fruit-leaf: #15803d;
+  --color-fruit-leaf-soft: #dcfce7;
+
+  /* High-Contrast Order Status Tokens */
+  --color-status-ready: #15803d;
+  --color-status-ready-soft: #dcfce7;
+  --color-status-preparing: #b45309;
+  --color-status-preparing-soft: #fef3c7;
+  --color-status-alert: #c81e1e;
+  --color-status-alert-soft: #fee2e2;
+
+  /* Kitchen Board Tokens (preserved for Member B) */
+  --color-kitchen-bg: #dfdfdf;
+  --color-kitchen-ticket-red: #f24e40;
+  --color-kitchen-ticket-green: #30c032;
+
+  /* Offline-First Kiosk Font Stacks */
+  --font-display: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Mono", "Consolas", monospace;
+
+  /* Arm's-Length Kiosk Type Scale */
+  --text-kiosk-code: 2.25rem;
+  --text-kiosk-code--line-height: 1.1;
+  --text-kiosk-title: 1.5rem;
+  --text-kiosk-title--line-height: 1.2;
+  --text-kiosk-heading: 1.25rem;
+  --text-kiosk-heading--line-height: 1.25;
+  --text-kiosk-card: 1.0625rem;
+  --text-kiosk-card--line-height: 1.25;
+  --text-kiosk-category: 0.9375rem;
+  --text-kiosk-category--line-height: 1.2;
+  --text-kiosk-body: 1rem;
+  --text-kiosk-body--line-height: 1.45;
+  --text-kiosk-meta: 0.875rem;
+  --text-kiosk-meta--line-height: 1.3;
+
+  /* Touch Kiosk Shadows */
+  --shadow-kiosk-panel: 0 8px 24px -6px rgba(31, 22, 16, 0.10), 0 2px 6px -1px rgba(31, 22, 16, 0.05);
+  --shadow-kiosk-card: 0 3px 10px -2px rgba(31, 22, 16, 0.08);
+  --shadow-kiosk-cta: 0 10px 20px -6px rgba(184, 51, 42, 0.42);
 }
 
+html,
 body {
-    background-color: var(--color-kiosk-bg);
-    color: var(--color-kiosk-text);
-    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    margin: 0;
+  background-color: var(--color-kiosk-bg);
+  color: var(--color-kiosk-text);
+  font-family: var(--font-sans);
+  margin: 0;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.kiosk-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: #d3c2ab transparent;
+}
+
+.kiosk-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.kiosk-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.kiosk-scrollbar::-webkit-scrollbar-thumb {
+  background-color: #d3c2ab;
+  border-radius: 9999px;
+}
+
+.kiosk-scrollbar::-webkit-scrollbar-thumb:active {
+  background-color: var(--color-kiosk-cta);
 }
