@@ -124,9 +124,6 @@ export function LoginPage() {
           aria-label="Classroom demo credentials"
           className="mt-6 rounded-2xl border border-black/15 bg-kitchen-bg/50 px-4 py-3 text-xs text-neutral-700"
         >
-          <p className="font-semibold text-black">
-            Classroom Demo Account (local demo only — not production security)
-          </p>
           <p className="mt-1 font-mono text-[12px]">
             Username: <strong className="text-black">{DEMO_STAFF_CREDENTIALS.username}</strong>
             {' · '}
