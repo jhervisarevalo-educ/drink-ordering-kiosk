@@ -23,10 +23,10 @@ $$M = (Q, \Sigma, \delta, q_0, F)$$
 
 | Component | Formal Value | Stored Code (`OrderState` / `OrderEvent`) | Display Label / UI Control |
 | :--- | :--- | :--- | :--- |
-| **$Q$** (Finite set of states) | $\{\text{Ordering}, \text{Preparing}, \text{Ready}, \text{Picked Up}, \text{Cancelled}\}$ | `'ORDERING'`, `'PREPARING'`, `'READY'`, `'PICKED_UP'`, `'CANCELLED'` | Ordering, Preparing, Ready, Picked Up, Cancelled |
-| **$\Sigma$** (Input alphabet) | $\{\text{confirm}, \text{approve}, \text{collect}, \text{cancel}\}$ | `'confirm'`, `'approve'`, `'collect'`, `'cancel'` | Confirm Order, Kitchen `confirm`, Collect, Cancel |
+| **$Q$** (Finite set of states) | $\lbrace\text{Ordering}, \text{Preparing}, \text{Ready}, \text{Picked Up}, \text{Cancelled}\rbrace$ | `'ORDERING'`, `'PREPARING'`, `'READY'`, `'PICKED_UP'`, `'CANCELLED'` | Ordering, Preparing, Ready, Picked Up, Cancelled |
+| **$\Sigma$** (Input alphabet) | $\lbrace\text{confirm}, \text{approve}, \text{collect}, \text{cancel}\rbrace$ | `'confirm'`, `'approve'`, `'collect'`, `'cancel'` | Confirm Order, Kitchen `confirm`, Collect, Cancel |
 | **$q_0$** (Initial state) | $\text{Ordering}$ | `'ORDERING'` (`INITIAL_STATE`) | Draft created on first item Add |
-| **$F$** (Accepting states) | $\{\text{Picked Up}\}$ | `isAccepting(s) === (s === 'PICKED_UP')` | Completed & collected order |
+| **$F$** (Accepting states) | $\lbrace\text{Picked Up}\rbrace$ | `isAccepting(s) === (s === 'PICKED_UP')` | Completed & collected order |
 | **$\delta$** (Transition function) | Partial function $\delta: Q \times \Sigma \rightharpoonup Q$ | `step(state, event)` in `src/domain/orderDfa.ts` | Defined in Section 3 below |
 
 ---
@@ -35,7 +35,7 @@ $$M = (Q, \Sigma, \delta, q_0, F)$$
 
 ### 3.1 Defined Transitions (5 Valid Pairs)
 
-| Current State ($q$) | Input ($a$) | Next State ($\delta(q, a)$) | Actor | Timestamp Recorded |
+| Current State (q) | Input (a) | Next State (δ(q, a)) | Actor | Timestamp Recorded |
 | :--- | :--- | :--- | :--- | :--- |
 | `ORDERING` | `confirm` | `PREPARING` | Customer | `confirmed_at` |
 | `PREPARING` | `approve` | `READY` | Kitchen Staff | `ready_at` |
@@ -91,7 +91,7 @@ Accordingly, $\delta$ is modeled as a **partial transition function**:
 - Defined pairs return `{ ok: true, from, event, to }`.
 - Undefined pairs return `{ ok: false, from, event }`, causing `orderWorkflow.applyEvent(...)` to abort without modifying SQLite and surface `"Action not allowed."` in the UI.
 
-*(Equivalently, if framed as a total transition function with self-loop rejection, every undefined pair maps back to the same state $q$ while emitting a rejection signal — preserving identical language acceptance $L(M) = \{\text{confirm} \cdot \text{approve} \cdot \text{collect}\}$.)*
+*(Equivalently, if framed as a total transition function with self-loop rejection, every undefined pair maps back to the same state $q$ while emitting a rejection signal — preserving identical language acceptance $L(M) = \lbrace\text{confirm} \cdot \text{approve} \cdot \text{collect}\rbrace$.)*
 
 ### 5.2 Accepting vs. Terminal States
 - Both `PICKED_UP` and `CANCELLED` are **terminal states** ($\text{allowedEvents} = \emptyset$): once reached, no further events are valid (`D-08`).

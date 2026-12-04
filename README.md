@@ -39,11 +39,11 @@ Every order state transition is strictly governed by a **Deterministic Finite Au
 
 $$M = (Q, \Sigma, \delta, q_0, F)$$
 
-- **States ($Q$):** `ORDERING` (initial state $q_0$), `PREPARING`, `READY`, `PICKED_UP` (sole accepting state $F = \{\text{PICKED\_UP}\}$), `CANCELLED` (non-accepting terminal state)
+- **States ($Q$):** `ORDERING` (initial state $q_0$), `PREPARING`, `READY`, `PICKED_UP` (sole accepting state $F = \lbrace \text{Picked Up} \rbrace$), `CANCELLED` (non-accepting terminal state)
 - **Input Alphabet ($\Sigma$):** `confirm`, `approve`, `collect`, `cancel`
 - **Valid Transitions (partial $\delta: Q \times \Sigma \rightharpoonup Q$):**
 
-| Current State ($q$) | Input ($a$) | Next State ($\delta(q, a)$) | Primary UI Control / Actor | Timestamp Recorded |
+| Current State (q) | Input (a) | Next State (δ(q, a)) | Primary UI Control / Actor | Timestamp Recorded |
 | :--- | :--- | :--- | :--- | :--- |
 | `ORDERING` | `confirm` | `PREPARING` | Customer — **Confirm Order** | `confirmed_at` |
 | `PREPARING` | `approve` | `READY` | Kitchen Staff — **confirm** *(all lines checked)* | `ready_at` |
