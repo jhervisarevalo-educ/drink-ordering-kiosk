@@ -1,61 +1,99 @@
 // src/db/seed/menuSeed.ts
 import type { Db } from '../database';
 
-interface SeedItem {
+export interface SeedItem {
   name: string;
   imagePath: string | null;
 }
 
-interface SeedCategory {
+export interface SeedCategory {
   name: string;
   imagePath: string | null;
   items: SeedItem[];
 }
 
 // imagepath = public/images/menu/
-const SEED_MENU: SeedCategory[] = [
+export const SEED_MENU: SeedCategory[] = [
   {
-    name: "Shakes",
+    name: "One-Fruit Shakes",
     imagePath: null,
     items: [
-      { name: "Mango",      imagePath: null },
-      { name: "Buko",       imagePath: null },
-      { name: "Melon",      imagePath: null },
-      { name: "Pineapple",  imagePath: null },
+      { name: "Mango",       imagePath: null },
+      { name: "Buko",        imagePath: null },
+      { name: "Carrot",      imagePath: null },
+      { name: "Melon",       imagePath: null },
+      { name: "Apple",       imagePath: null },
+      { name: "Banana",      imagePath: null },
+      { name: "Green Mango", imagePath: null },
+      { name: "Watermelon",  imagePath: null },
+      { name: "Pineapple",   imagePath: null },
+      { name: "Lychee",      imagePath: null },
+      { name: "Sweet Corn",  imagePath: null },
+      { name: "Papaya",      imagePath: null },
+    ],
+  },
+  {
+    name: "Two-Fruit Shakes",
+    imagePath: null,
+    items: [
+      { name: "Mango + Melon",     imagePath: null },
+      { name: "Mango + Banana",    imagePath: null },
+      { name: "Mango + Pineapple", imagePath: null },
+      { name: "Mango + Apple",     imagePath: null },
+      { name: "Mango + Carrot",    imagePath: null },
+    ],
+  },
+  {
+    name: "Seasonal Fruit Specials",
+    imagePath: null,
+    items: [
+      { name: "Avocado",    imagePath: null },
+      { name: "Guyabano",   imagePath: null },
+      { name: "Orange",     imagePath: null },
+      { name: "Strawberry", imagePath: null },
+      { name: "Kiwi",       imagePath: null },
+    ],
+  },
+  {
+    name: "Four Seasons",
+    imagePath: null,
+    items: [
+      { name: "Spring", imagePath: null },
+      { name: "Summer", imagePath: null },
+      { name: "Autumn", imagePath: null },
+      { name: "Winter", imagePath: null },
+    ],
+  },
+  {
+    name: "Dessert Shakes",
+    imagePath: null,
+    items: [
+      { name: "Mango Graham",  imagePath: null },
+      { name: "Mango Caramel", imagePath: null },
+    ],
+  },
+  {
+    name: "Coco Specials",
+    imagePath: null,
+    items: [
+      { name: "Buko Juice",  imagePath: null },
+      { name: "Coco Milko",  imagePath: null },
+      { name: "Coco Strips", imagePath: null },
+      { name: "Coco Pandan", imagePath: null },
+      { name: "Coco Ube",    imagePath: null },
+    ],
+  },
+  {
+    name: "Fresh Fruit Juices",
+    imagePath: null,
+    items: [
+      { name: "Ripe Mango", imagePath: null },
+      { name: "Watermelon", imagePath: null },
       { name: "Apple",      imagePath: null },
-      { name: "Lychee",     imagePath: null },
-      { name: "Carrot",     imagePath: null },
-    ],
-  },
-  {
-    name: "Season Fruit Specials",
-    imagePath: null,
-    items: [
-      { name: "Avocado",  imagePath: null },
-      { name: "Guyabano", imagePath: null },
-      { name: "Kiwi",     imagePath: null },
-      { name: "Orange",   imagePath: null },
-    ],
-  },
-  {
-    name: "Fresh Fruit Desserts",
-    imagePath: null,
-    items: [
-      { name: "Buko Fruit Salad", imagePath: null },
-      { name: "Buko Halo-halo",   imagePath: null },
-      { name: "Buko Pandan",      imagePath: null },
-      { name: "El Presidente",    imagePath: null },
-      { name: "Peachy Romance",   imagePath: null },
-    ],
-  },
-  {
-    name: "Ready-To-Drink Juices",
-    imagePath: null,
-    items: [
-      { name: "Guyabano",     imagePath: null },
-      { name: "Dalandan",     imagePath: null },
-      { name: "Calamansi",    imagePath: null },
-      { name: "Four Seasons", imagePath: null },
+      { name: "Lemon",      imagePath: null },
+      { name: "Calamansi",  imagePath: null },
+      { name: "Guyabano",   imagePath: null },
+      { name: "Pineapple",  imagePath: null },
     ],
   },
 ];

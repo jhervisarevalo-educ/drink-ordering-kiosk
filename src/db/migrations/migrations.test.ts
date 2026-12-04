@@ -203,21 +203,21 @@ describe('migrate(): idempotency and failure handling', () => {
 });
 
 describe('seedMenuIfEmpty(): idempotency (DB-09)', () => {
-  it('seeds 4 categories and 20 items once and skips duplicates on second run', () => {
+  it('seeds 7 categories and 40 items once and skips duplicates on second run', () => {
     migrate(db);
     seedMenuIfEmpty(db);
 
     const catCount1 = db.one<{ count: number }>('SELECT COUNT(*) AS count FROM menu_categories;')?.count;
     const itemCount1 = db.one<{ count: number }>('SELECT COUNT(*) AS count FROM menu_items;')?.count;
-    expect(catCount1).toBe(4);
-    expect(itemCount1).toBe(20);
+    expect(catCount1).toBe(7);
+    expect(itemCount1).toBe(40);
 
     // Second run must be a no-op
     expect(() => seedMenuIfEmpty(db)).not.toThrow();
 
     const catCount2 = db.one<{ count: number }>('SELECT COUNT(*) AS count FROM menu_categories;')?.count;
     const itemCount2 = db.one<{ count: number }>('SELECT COUNT(*) AS count FROM menu_items;')?.count;
-    expect(catCount2).toBe(4);
-    expect(itemCount2).toBe(20);
+    expect(catCount2).toBe(7);
+    expect(itemCount2).toBe(40);
   });
 });

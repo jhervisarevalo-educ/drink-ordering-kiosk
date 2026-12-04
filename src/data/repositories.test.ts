@@ -74,13 +74,16 @@ describe.each(BACKENDS)('Repository contract parity — $name', ({ setup }) => {
   });
 
   describe('MenuRepository', () => {
-    it('lists all 4 seeded categories in sort order', () => {
+    it('lists all 7 seeded categories in sort order', () => {
       const categories = menuRepo.listCategories();
       expect(categories.map((c) => c.name)).toEqual([
-        'Shakes',
-        'Season Fruit Specials',
-        'Fresh Fruit Desserts',
-        'Ready-To-Drink Juices',
+        'One-Fruit Shakes',
+        'Two-Fruit Shakes',
+        'Seasonal Fruit Specials',
+        'Four Seasons',
+        'Dessert Shakes',
+        'Coco Specials',
+        'Fresh Fruit Juices',
       ]);
     });
 
@@ -90,11 +93,16 @@ describe.each(BACKENDS)('Repository contract parity — $name', ({ setup }) => {
       expect(items.map((i) => i.name)).toEqual([
         'Mango',
         'Buko',
-        'Melon',
-        'Pineapple',
-        'Apple',
-        'Lychee',
         'Carrot',
+        'Melon',
+        'Apple',
+        'Banana',
+        'Green Mango',
+        'Watermelon',
+        'Pineapple',
+        'Lychee',
+        'Sweet Corn',
+        'Papaya',
       ]);
 
       const first = menuRepo.getItem(items[0].id);
@@ -156,7 +164,7 @@ describe.each(BACKENDS)('Repository contract parity — $name', ({ setup }) => {
       expect(loaded?.lines[0]).toMatchObject({
         menuItemId: mango.id,
         itemName: 'Mango',
-        categoryName: 'Shakes',
+        categoryName: 'One-Fruit Shakes',
         quantity: 2,
         preparedQty: 0,
       });

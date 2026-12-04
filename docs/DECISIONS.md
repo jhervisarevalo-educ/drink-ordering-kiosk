@@ -8,7 +8,7 @@
 - `qrcode` (plus `@types/qrcode`) is added per Section 3.2 & Risk S-01 so the Customer **CLAIM FOOD** panel renders order-code QR codes completely offline with no external image/API calls.
 
 ## D3: Resolved Open Items (Section 16.3 Defaults)
-- **G-03 (Menu):** Use the 4-category Filipino fruit shake/dessert menu seeded in `src/db/seed/menuSeed.ts` (*Shakes*, *Season Fruit Specials*, *Fresh Fruit Desserts*, *Ready-To-Drink Juices*).
+- **G-03 (Menu):** Use the 7-category Fruitas menu seeded in `src/db/seed/menuSeed.ts` (*One-Fruit Shakes*, *Two-Fruit Shakes*, *Seasonal Fruit Specials*, *Four Seasons*, *Dessert Shakes*, *Coco Specials*, *Fresh Fruit Juices*).
 - **G-07 (Login/Logout UI):** Minimal page and logout control reusing the Kitchen frame styling.
 - **G-09 (Ticket header colors):** Red = unchecked lines remain; green = all lines checked and ready to confirm.
 - **G-10 (QR code):** Visual claim token encoding the order code; the **Collect** button completes the order.

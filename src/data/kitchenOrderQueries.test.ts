@@ -132,13 +132,13 @@ describe('KitchenOrderQueries (SQLite)', () => {
   it('aggregateByStatus sums quantities across all PREPARING orders grouped by category and item', () => {
     const menuRepo = createMenuRepository(db);
     const categories = menuRepo.listCategories();
-    const mangoShake = menuRepo.listItems(categories[0].id)[0]; // Shakes -> Mango
-    const bukoShake = menuRepo.listItems(categories[0].id)[1];  // Shakes -> Buko
-    const calamansi = menuRepo.listItems(categories[3].id)[2];  // Ready-To-Drink Juices -> Calamansi
+    const mangoShake = menuRepo.listItems(categories[0].id)[0]; // One-Fruit Shakes -> Mango
+    const bukoShake = menuRepo.listItems(categories[0].id)[1];  // One-Fruit Shakes -> Buko
+    const autumn = menuRepo.listItems(categories[3].id)[2];     // Four Seasons -> Autumn
 
     makePreparingOrder('K20001', '2026-12-04T09:00:00.000Z', [
       { menuItemId: mangoShake.id, quantity: 2 },
-      { menuItemId: calamansi.id, quantity: 1 },
+      { menuItemId: autumn.id, quantity: 1 },
     ]);
     makePreparingOrder('K20002', '2026-12-04T09:02:00.000Z', [
       { menuItemId: mangoShake.id, quantity: 3 },
@@ -162,7 +162,7 @@ describe('KitchenOrderQueries (SQLite)', () => {
     expect(totals).toEqual([
       { categoryName: categories[0].name, itemName: mangoShake.name, totalQuantity: 5 },
       { categoryName: categories[0].name, itemName: bukoShake.name, totalQuantity: 1 },
-      { categoryName: categories[3].name, itemName: calamansi.name, totalQuantity: 1 },
+      { categoryName: categories[3].name, itemName: autumn.name, totalQuantity: 1 },
     ]);
   });
 });

@@ -9,8 +9,11 @@ export interface CategoryRailProps {
 
 const CATEGORY_ACCENTS = [
   'bg-amber-100 text-amber-800',
-  'bg-emerald-100 text-emerald-800',
+  'bg-orange-100 text-orange-800',
+  'bg-yellow-100 text-yellow-800',
   'bg-rose-100 text-rose-800',
+  'bg-pink-100 text-pink-800',
+  'bg-emerald-100 text-emerald-800',
   'bg-lime-100 text-lime-800',
 ];
 
@@ -30,7 +33,7 @@ export function CategoryRail({
   return (
     <nav
       aria-label="Menu categories"
-      className="flex flex-row gap-2.5 overflow-x-auto pb-1 sm:flex-col sm:overflow-x-visible sm:pb-0 sm:w-[126px] sm:shrink-0"
+      className="flex flex-row gap-2.5 overflow-x-auto pb-1 sm:flex-col sm:overflow-x-visible sm:overflow-y-auto sm:pb-0 sm:pr-1 sm:w-[132px] sm:shrink-0"
     >
       {categories.map((category, index) => {
         const isSelected = category.id === selectedCategoryId;
@@ -43,7 +46,7 @@ export function CategoryRail({
             onClick={() => onSelect(category.id)}
             aria-pressed={isSelected}
             className={[
-              'flex flex-col items-center justify-center gap-2 rounded-xl border p-3 text-center transition min-w-[104px] sm:min-w-0 sm:min-h-[132px]',
+              'flex shrink-0 flex-col items-center justify-center gap-2 rounded-xl border p-3 text-center transition min-w-[104px] sm:min-w-0 sm:min-h-[104px]',
               'focus:outline-none focus:ring-2 focus:ring-kiosk-cta',
               isSelected
                 ? 'border-kiosk-cta bg-kiosk-cta/5 shadow-sm'

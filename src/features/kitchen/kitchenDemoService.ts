@@ -75,68 +75,68 @@ export const SAMPLE_ORDER_SPECS: readonly SampleOrderSpec[] = [
     {
         targetStatus: 'PREPARING',
         lines: [
-            { categoryIndex: 0, itemIndex: 0, quantity: 2, prepared: true },  // Mango (Shakes)
-            { categoryIndex: 2, itemIndex: 1, quantity: 1, prepared: false }, // Buko Halo-halo
+            { categoryIndex: 0, itemIndex: 0, quantity: 2, prepared: true },  // Mango (One-Fruit Shakes)
+            { categoryIndex: 4, itemIndex: 0, quantity: 1, prepared: false }, // Mango Graham (Dessert Shakes)
         ],
     },
     {
         targetStatus: 'PREPARING',
         lines: [
-            { categoryIndex: 1, itemIndex: 0, quantity: 1, prepared: true }, // Avocado
-            { categoryIndex: 3, itemIndex: 2, quantity: 2, prepared: true }, // Calamansi
+            { categoryIndex: 2, itemIndex: 0, quantity: 1, prepared: true }, // Avocado (Seasonal Fruit Specials)
+            { categoryIndex: 6, itemIndex: 4, quantity: 2, prepared: true }, // Calamansi (Fresh Fruit Juices)
         ],
     },
     {
         targetStatus: 'PREPARING',
         lines: [
-            { categoryIndex: 0, itemIndex: 1, quantity: 1 }, // Buko
-            { categoryIndex: 2, itemIndex: 2, quantity: 1 }, // Buko Pandan
-            { categoryIndex: 3, itemIndex: 3, quantity: 1 }, // Four Seasons
+            { categoryIndex: 0, itemIndex: 1, quantity: 1 }, // Buko (One-Fruit Shakes)
+            { categoryIndex: 5, itemIndex: 3, quantity: 1 }, // Coco Pandan (Coco Specials)
+            { categoryIndex: 3, itemIndex: 2, quantity: 1 }, // Autumn (Four Seasons)
         ],
     },
     {
         targetStatus: 'PREPARING',
         lines: [
-            { categoryIndex: 0, itemIndex: 2, quantity: 2, prepared: true },  // Melon
-            { categoryIndex: 1, itemIndex: 2, quantity: 1, prepared: false }, // Kiwi
-            { categoryIndex: 2, itemIndex: 3, quantity: 1, prepared: true },  // El Presidente
+            { categoryIndex: 1, itemIndex: 0, quantity: 2, prepared: true },  // Mango + Melon (Two-Fruit Shakes)
+            { categoryIndex: 2, itemIndex: 4, quantity: 1, prepared: false }, // Kiwi (Seasonal Fruit Specials)
+            { categoryIndex: 5, itemIndex: 0, quantity: 1, prepared: true },  // Buko Juice (Coco Specials)
         ],
     },
     {
         targetStatus: 'PREPARING',
         lines: [
-            { categoryIndex: 0, itemIndex: 3, quantity: 1, prepared: true }, // Pineapple
-            { categoryIndex: 3, itemIndex: 1, quantity: 1, prepared: true }, // Dalandan
+            { categoryIndex: 0, itemIndex: 8, quantity: 1, prepared: true }, // Pineapple (One-Fruit Shakes)
+            { categoryIndex: 6, itemIndex: 0, quantity: 1, prepared: true }, // Ripe Mango (Fresh Fruit Juices)
         ],
     },
     {
         targetStatus: 'PREPARING',
         lines: [
-            { categoryIndex: 0, itemIndex: 5, quantity: 1 }, // Lychee
-            { categoryIndex: 1, itemIndex: 3, quantity: 2 }, // Orange
-            { categoryIndex: 2, itemIndex: 4, quantity: 1 }, // Peachy Romance
+            { categoryIndex: 0, itemIndex: 9, quantity: 1 }, // Lychee (One-Fruit Shakes)
+            { categoryIndex: 2, itemIndex: 3, quantity: 2 }, // Strawberry (Seasonal Fruit Specials)
+            { categoryIndex: 4, itemIndex: 1, quantity: 1 }, // Mango Caramel (Dessert Shakes)
         ],
     },
     // 3 READY (populates Customer "Now Serving")
     {
         targetStatus: 'READY',
         lines: [
-            { categoryIndex: 1, itemIndex: 1, quantity: 1, prepared: true }, // Guyabano (Specials)
-            { categoryIndex: 3, itemIndex: 0, quantity: 1, prepared: true }, // Guyabano (Juices)
+            { categoryIndex: 2, itemIndex: 1, quantity: 1, prepared: true }, // Guyabano (Seasonal Fruit Specials)
+            { categoryIndex: 6, itemIndex: 5, quantity: 1, prepared: true }, // Guyabano (Fresh Fruit Juices)
         ],
     },
     {
         targetStatus: 'READY',
         lines: [
-            { categoryIndex: 2, itemIndex: 0, quantity: 2, prepared: true }, // Buko Fruit Salad
-            { categoryIndex: 0, itemIndex: 4, quantity: 1, prepared: true }, // Apple
+            { categoryIndex: 5, itemIndex: 1, quantity: 2, prepared: true }, // Coco Milko (Coco Specials)
+            { categoryIndex: 0, itemIndex: 4, quantity: 1, prepared: true }, // Apple (One-Fruit Shakes)
         ],
     },
     {
         targetStatus: 'READY',
         lines: [
-            { categoryIndex: 0, itemIndex: 6, quantity: 1, prepared: true }, // Carrot
-            { categoryIndex: 3, itemIndex: 2, quantity: 2, prepared: true }, // Calamansi
+            { categoryIndex: 1, itemIndex: 1, quantity: 1, prepared: true }, // Mango + Banana (Two-Fruit Shakes)
+            { categoryIndex: 3, itemIndex: 0, quantity: 2, prepared: true }, // Spring (Four Seasons)
         ],
     },
 ];

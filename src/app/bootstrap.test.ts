@@ -16,7 +16,7 @@ describe('F8 bootstrap startup and storage failure handling', () => {
     if (res.ok) {
       expect(res.mode).toBe('memory');
       expect(res.persistenceOk).toBe(true);
-      expect(res.services.menuRepo.listCategories()).toHaveLength(4);
+      expect(res.services.menuRepo.listCategories()).toHaveLength(7);
       const login = await res.services.authService.login('kitchen', 'kitchen-demo-2026');
       expect(login.ok).toBe(true);
       expect(res.services.kitchenService.listTickets(6)).toEqual([]);
@@ -29,7 +29,7 @@ describe('F8 bootstrap startup and storage failure handling', () => {
     expect(res.ok).toBe(true);
     if (res.ok) {
       expect(res.mode).toBe('mock');
-      expect(res.services.menuRepo.listCategories()).toHaveLength(4);
+      expect(res.services.menuRepo.listCategories()).toHaveLength(7);
       const board = res.services.customerOrderService.getStatusBoard();
       expect(board.preparing.length).toBeGreaterThan(0);
       expect(board.nowServing.length).toBeGreaterThan(0);

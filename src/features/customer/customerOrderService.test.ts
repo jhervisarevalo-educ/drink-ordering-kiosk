@@ -60,15 +60,15 @@ function getFirstTwoItemIds(): [number, number] {
 }
 
 describe('CU-01 menu browsing', () => {
-  it('loads 4 categories and all 20 seeded items per category', () => {
+  it('loads 7 categories and all 40 seeded items per category', () => {
     const categories = menuRepo.listCategories();
-    expect(categories).toHaveLength(4);
+    expect(categories).toHaveLength(7);
 
     const totalItems = categories.reduce(
       (sum, cat) => sum + menuRepo.listItems(cat.id).length,
       0,
     );
-    expect(totalItems).toBe(20);
+    expect(totalItems).toBe(40);
   });
 });
 

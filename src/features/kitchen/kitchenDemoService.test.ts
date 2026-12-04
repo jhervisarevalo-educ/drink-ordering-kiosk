@@ -136,10 +136,10 @@ describe('KitchenDemoService (K9b)', () => {
       expect(ticket.lines.length).toBeGreaterThan(0);
     }
 
-    // Product totals aggregate across all 4 seeded menu categories
+    // Product totals aggregate across all 7 seeded menu categories
     const totals = kitchenService.getProductTotals();
     const categoriesRepresented = new Set(totals.map((t) => t.categoryName));
-    expect(categoriesRepresented.size).toBe(4);
+    expect(categoriesRepresented.size).toBe(7);
   });
 
   it('can load sample orders multiple times without order code collisions', () => {
