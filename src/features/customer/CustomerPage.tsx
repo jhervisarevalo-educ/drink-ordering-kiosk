@@ -2,6 +2,7 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useServices } from '../../app/serviceContext';
+import type { MenuItem } from '../../shared/types/menu';
 import { Notice } from '../../shared/ui/Notice';
 import { CartBar } from './components/CartBar';
 import { CartView } from './components/CartView';
@@ -9,11 +10,12 @@ import { CategoryRail } from './components/CategoryRail';
 import { ClaimPanel } from './components/ClaimPanel';
 import { MenuGrid } from './components/MenuGrid';
 import { OrderStatusView } from './components/OrderStatusView';
+import { ProductDetailView } from './components/ProductDetailView';
 import { StatusPanel } from './components/StatusPanel';
 import { useCurrentOrder } from './hooks/useCurrentOrder';
 import { useStatusBoard } from './hooks/useStatusBoard';
 
-type DraftView = 'menu' | 'cart';
+type DraftView = 'menu' | 'product' | 'cart';
 
 export function CustomerPage() {
   const { menuRepo, customerOrderService } = useServices();
@@ -22,7 +24,7 @@ export function CustomerPage() {
     order,
     notice,
     clearNotice,
-    addItem,
+    addItems,
     setQuantity,
     confirm,
     cancel,
@@ -34,12 +36,27 @@ export function CustomerPage() {
     () => categories[0]?.id ?? null,
   );
   const [draftView, setDraftView] = useState<DraftView>('menu');
+  const [selectedItem, setSelectedItem] = useState<MenuItem | null>(null);
 
   const activeCategoryId = selectedCategoryId ?? categories[0]?.id ?? null;
+  const activeCategoryName = useMemo(
+    () => categories.find((c) => c.id === activeCategoryId)?.name ?? 'Menu',
+    [categories, activeCategoryId],
+  );
   const items = useMemo(
     () => (activeCategoryId !== null ? menuRepo.listItems(activeCategoryId) : []),
     [menuRepo, activeCategoryId],
   );
+
+  const imagePathByItemId = useMemo(() => {
+    const map: Record<number, string | null> = {};
+    for (const cat of categories) {
+      for (const item of menuRepo.listItems(cat.id)) {
+        map[item.id] = item.imagePath;
+      }
+    }
+    return map;
+  }, [categories, menuRepo]);
 
   const quantitiesByItemId = useMemo(() => {
     const map: Record<number, number> = {};
@@ -56,8 +73,22 @@ export function CustomerPage() {
   }, [order]);
 
   // Automatically show OrderStatusView once an order is PREPARING or READY
-  const effectiveMode: 'menu' | 'cart' | 'status' =
+  const effectiveMode: 'menu' | 'product' | 'cart' | 'status' =
     order !== null && order.status !== 'ORDERING' ? 'status' : draftView;
+
+  const handleSelectItem = (item: MenuItem) => {
+    clearNotice();
+    setSelectedItem(item);
+    setDraftView('product');
+  };
+
+  const handleAddToBasket = (item: MenuItem, quantityToAdd: number) => {
+    const res = addItems(item.id, quantityToAdd, item.name);
+    if (res.ok) {
+      setSelectedItem(null);
+      setDraftView('menu');
+    }
+  };
 
   const handleConfirm = (orderId: number) => {
     const res = confirm(orderId);
@@ -149,9 +180,7 @@ export function CustomerPage() {
                       items={items}
                       quantitiesByItemId={quantitiesByItemId}
                       disabled={order !== null && order.status !== 'ORDERING'}
-                      onAddItem={(itemId) => {
-                        addItem(itemId);
-                      }}
+                      onSelectItem={handleSelectItem}
                     />
                   </div>
 
@@ -168,9 +197,25 @@ export function CustomerPage() {
               </div>
             )}
 
+            {effectiveMode === 'product' && selectedItem && (
+              <ProductDetailView
+                key={selectedItem.id}
+                item={selectedItem}
+                categoryName={activeCategoryName}
+                existingQty={quantitiesByItemId[selectedItem.id] ?? 0}
+                onAddToBasket={handleAddToBasket}
+                onBack={() => {
+                  clearNotice();
+                  setSelectedItem(null);
+                  setDraftView('menu');
+                }}
+              />
+            )}
+
             {effectiveMode === 'cart' && (
               <CartView
                 order={order}
+                imagePathByItemId={imagePathByItemId}
                 onSetQuantity={(menuItemId, qty) => {
                   setQuantity(menuItemId, qty);
                 }}

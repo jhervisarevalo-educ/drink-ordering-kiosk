@@ -5,6 +5,7 @@ import { Button } from '../../../shared/ui/Button';
 
 export interface CartViewProps {
   order: Order | null;
+  imagePathByItemId?: Record<number, string | null>;
   onSetQuantity: (menuItemId: number, qty: number) => void;
   onConfirm: (orderId: number) => void;
   onCancel: (orderId: number) => void;
@@ -13,6 +14,7 @@ export interface CartViewProps {
 
 export function CartView({
   order,
+  imagePathByItemId = {},
   onSetQuantity,
   onConfirm,
   onCancel,
@@ -53,45 +55,59 @@ export function CartView({
           </div>
         ) : (
           <ul className="space-y-3">
-            {order.lines.map((line) => (
-              <li
-                key={line.id}
-                className="flex items-center justify-between gap-4 rounded-xl border border-kiosk-border bg-kiosk-tile px-4 py-3"
-              >
-                <div className="min-w-0">
-                  <p className="truncate text-base font-semibold text-kiosk-text">
-                    {line.itemName}
-                  </p>
-                  <p className="text-xs text-kiosk-muted">{line.categoryName}</p>
-                </div>
+            {order.lines.map((line) => {
+              const imagePath = imagePathByItemId[line.menuItemId] ?? null;
+              return (
+                <li
+                  key={line.id}
+                  className="flex items-center justify-between gap-4 rounded-xl border border-kiosk-border bg-kiosk-tile px-4 py-3"
+                >
+                  <div className="flex min-w-0 items-center gap-3">
+                    {imagePath && (
+                      <img
+                        src={imagePath}
+                        alt={line.itemName}
+                        loading="lazy"
+                        decoding="async"
+                        className="h-12 w-12 shrink-0 rounded-lg border border-kiosk-border/60 object-cover"
+                      />
+                    )}
+                    <div className="min-w-0">
+                      <p className="truncate text-base font-semibold text-kiosk-text">
+                        {line.itemName}
+                      </p>
+                      <p className="text-xs text-kiosk-muted">{line.categoryName}</p>
+                    </div>
+                  </div>
 
-                {/* Figma-style + / qty / - stepper (38x38 buttons) */}
-                <div className="flex items-center gap-2 shrink-0">
-                  <button
-                    type="button"
-                    aria-label={`Increase ${line.itemName}`}
-                    onClick={() => onSetQuantity(line.menuItemId, line.quantity + 1)}
-                    className="flex h-9 w-9 items-center justify-center rounded-lg border border-kiosk-border bg-kiosk-surface text-lg font-bold text-kiosk-text transition hover:bg-kiosk-bg focus:outline-none focus:ring-2 focus:ring-kiosk-cta"
-                  >
-                    +
-                  </button>
-                  <span
-                    aria-label={`Quantity for ${line.itemName}`}
-                    className="flex h-9 min-w-9 items-center justify-center rounded-lg bg-kiosk-bg px-2 text-sm font-bold text-kiosk-text"
-                  >
-                    {line.quantity}
-                  </span>
-                  <button
-                    type="button"
-                    aria-label={`Decrease ${line.itemName}`}
-                    onClick={() => onSetQuantity(line.menuItemId, line.quantity - 1)}
-                    className="flex h-9 w-9 items-center justify-center rounded-lg border border-kiosk-border bg-kiosk-surface text-lg font-bold text-kiosk-text transition hover:bg-kiosk-bg focus:outline-none focus:ring-2 focus:ring-kiosk-cta"
-                  >
-                    &minus;
-                  </button>
-                </div>
-              </li>
-            ))}
+                  {/* Figma-style + / qty / - stepper (38x38 buttons) */}
+                  <div className="flex items-center gap-2 shrink-0">
+                    <button
+                      type="button"
+                      aria-label={`Increase ${line.itemName}`}
+                      onClick={() => onSetQuantity(line.menuItemId, line.quantity + 1)}
+                      className="flex h-9 w-9 items-center justify-center rounded-lg border border-kiosk-border bg-kiosk-surface text-lg font-bold text-kiosk-text transition hover:bg-kiosk-bg focus:outline-none focus:ring-2 focus:ring-kiosk-cta"
+                    >
+                      +
+                    </button>
+                    <span
+                      aria-label={`Quantity for ${line.itemName}`}
+                      className="flex h-9 min-w-9 items-center justify-center rounded-lg bg-kiosk-bg px-2 text-sm font-bold text-kiosk-text"
+                    >
+                      {line.quantity}
+                    </span>
+                    <button
+                      type="button"
+                      aria-label={`Decrease ${line.itemName}`}
+                      onClick={() => onSetQuantity(line.menuItemId, line.quantity - 1)}
+                      className="flex h-9 w-9 items-center justify-center rounded-lg border border-kiosk-border bg-kiosk-surface text-lg font-bold text-kiosk-text transition hover:bg-kiosk-bg focus:outline-none focus:ring-2 focus:ring-kiosk-cta"
+                    >
+                      &minus;
+                    </button>
+                  </div>
+                </li>
+              );
+            })}
           </ul>
         )}
       </div>

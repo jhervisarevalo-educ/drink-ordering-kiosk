@@ -5,7 +5,7 @@ export interface MenuGridProps {
   items: MenuItem[];
   quantitiesByItemId: Record<number, number>;
   disabled?: boolean;
-  onAddItem: (menuItemId: number) => void;
+  onSelectItem: (item: MenuItem) => void;
 }
 
 const ITEM_SWATCHES = [
@@ -27,7 +27,7 @@ export function MenuGrid({
   items,
   quantitiesByItemId,
   disabled = false,
-  onAddItem,
+  onSelectItem,
 }: MenuGridProps) {
   if (items.length === 0) {
     return (
@@ -48,7 +48,7 @@ export function MenuGrid({
             key={item.id}
             type="button"
             disabled={disabled}
-            onClick={() => onAddItem(item.id)}
+            onClick={() => onSelectItem(item)}
             className={[
               'relative flex min-h-[124px] flex-col items-center justify-between gap-2 rounded-xl border p-3 text-center transition xl:min-h-[136px]',
               'focus:outline-none focus:ring-2 focus:ring-kiosk-cta',
@@ -71,6 +71,8 @@ export function MenuGrid({
               <img
                 src={item.imagePath}
                 alt={item.name}
+                loading="lazy"
+                decoding="async"
                 className="h-14 w-14 rounded-lg object-cover xl:h-16 xl:w-16"
               />
             ) : (

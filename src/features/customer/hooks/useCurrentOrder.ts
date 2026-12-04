@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { CustomerOrderService } from '../../../shared/contracts/services';
 import type { Order } from '../../../shared/types/order';
-import type { Result } from '../../../shared/types/result';
+import { err, type Result } from '../../../shared/types/result';
 import type { NoticeTone } from '../../../shared/ui/Notice';
 
 const POLL_INTERVAL_MS = 2000;
@@ -48,6 +48,44 @@ export function useCurrentOrder(
       }
       onBoardChange();
       return result;
+    },
+    [service, onBoardChange],
+  );
+
+  const addItems = useCallback(
+    (menuItemId: number, quantityToAdd: number, itemName?: string): Result<Order> => {
+      if (!Number.isInteger(quantityToAdd) || quantityToAdd < 1) {
+        const message = 'Quantity must be at least 1.';
+        setNotice({ message, tone: 'error' });
+        return err('INVALID_INPUT', message);
+      }
+
+      const first = service.addItem(menuItemId);
+      if (!first.ok) {
+        setNotice({ message: first.error.message, tone: 'error' });
+        onBoardChange();
+        return first;
+      }
+
+      let finalResult: Result<Order> = first;
+      if (quantityToAdd > 1) {
+        const line = first.value.lines.find((l) => l.menuItemId === menuItemId);
+        const targetQty = (line?.quantity ?? 1) + (quantityToAdd - 1);
+        finalResult = service.setQuantity(menuItemId, targetQty);
+      }
+
+      if (finalResult.ok) {
+        setOrder(finalResult.value);
+        const label = itemName ?? 'item';
+        setNotice({
+          message: `Added ${quantityToAdd}× ${label} to your basket.`,
+          tone: 'success',
+        });
+      } else {
+        setNotice({ message: finalResult.error.message, tone: 'error' });
+      }
+      onBoardChange();
+      return finalResult;
     },
     [service, onBoardChange],
   );
@@ -127,6 +165,7 @@ export function useCurrentOrder(
     clearNotice,
     sync,
     addItem,
+    addItems,
     setQuantity,
     confirm,
     cancel,

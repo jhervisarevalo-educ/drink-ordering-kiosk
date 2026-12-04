@@ -57,6 +57,8 @@ export function CategoryRail({
               <img
                 src={category.imagePath}
                 alt={category.name}
+                loading="lazy"
+                decoding="async"
                 className="h-12 w-12 rounded-lg object-cover"
               />
             ) : (
