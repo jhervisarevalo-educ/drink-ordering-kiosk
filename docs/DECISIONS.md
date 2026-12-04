@@ -39,3 +39,7 @@
 - Uses a single base-size price per Fruitas menu item (keeping the no-customization MVP scope): Shakes & Four Seasons `₱99.00` (Medium), Dessert Shakes `₱119.00` (Large), Coco Specials `₱95.00` (500ml), Fresh Fruit Juices `₱85.00` (500ml).
 - `order_items.unit_price_cents` is snapshotted from `menu_items.price_cents` on insert so existing orders preserve historical prices; `OrderLine.lineTotalCents` and `Order.totalCents` are computed on read.
 - `seedMenuIfEmpty` automatically backfills missing `price_cents` and v1 `order_items.unit_price_cents` (where `0`) for existing `kvvfs` browser databases.
+
+## D7: Optional Local Wi-Fi QR Claim Relay (`vite/claimRelayPlugin.ts`)
+- During `npm run dev`, a lightweight Vite dev-server plugin (`server.host: true`) exposes `/api/claim-relay/info`, `/api/claim-relay/serving`, `/api/claim-relay/events` (SSE), and `/claim/:code` so scanning the **CLAIM FOOD** QR code with a smartphone on the same Wi-Fi immediately triggers `customerOrderService.collectOrder()` on the kiosk (`READY` → `COLLECTED` via `orderWorkflow.ts`).
+- The kiosk itself continues to run on `http://localhost:5173` (preserving Web Crypto PBKDF2 and SQLite `kvvfs`), while static builds gracefully fall back to encoding the plain order code with the manual **Collect Food** button.

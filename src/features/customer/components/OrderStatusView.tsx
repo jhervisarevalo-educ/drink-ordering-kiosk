@@ -61,14 +61,14 @@ export function OrderStatusView({
           </div>
         </div>
 
-        {order.status === 'ORDERING' && (
+        {(order.status === 'ORDERING' || order.status === 'PREPARING') && (
           <button
             type="button"
             onClick={onBackToMenu}
             className="inline-flex min-h-[48px] items-center gap-2 rounded-2xl border-2 border-kiosk-border bg-kiosk-tile px-4 font-display text-kiosk-body font-extrabold text-kiosk-text transition-transform duration-100 active:scale-[0.97] active:bg-kiosk-bg"
           >
             <span aria-hidden="true">&larr;</span>
-            <span>Edit Menu</span>
+            <span>{order.status === 'ORDERING' ? 'Edit Menu' : 'Back to Menu'}</span>
           </button>
         )}
       </div>

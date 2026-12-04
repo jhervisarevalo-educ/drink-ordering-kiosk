@@ -32,6 +32,7 @@ import type {
   KitchenService,
   OrderWorkflow,
 } from '../shared/contracts/services';
+import type { Order } from '../shared/types/order';
 import { systemClock, type Clock } from '../shared/utils/clock';
 
 export interface AppServices {
@@ -41,6 +42,9 @@ export interface AppServices {
   kitchenService: KitchenService;
   kitchenDemoService: KitchenDemoService;
   authService: AuthService;
+  listReadyOrders?: () => Order[];
+  listPreparingOrders?: () => Order[];
+  resetActiveOrder?: () => void;
 }
 
 const DEFAULT_MOCK_FIXTURES: MockOrderFixture[] = [
@@ -86,12 +90,13 @@ export function createRealServices(
   const menuRepo = createMenuRepository(db);
   const orderRepo = createOrderRepository(createCustomerOrderQueries(db, clock), createKitchenOrderQueries(db));
   const orderWorkflow = createOrderWorkflow(db, orderRepo, clock);
+  const activeStore = createBrowserActiveOrderStore();
   const customerOrderService = createCustomerOrderService({
     db,
     menuRepo,
     orderRepo,
     orderWorkflow,
-    activeStore: createBrowserActiveOrderStore(),
+    activeStore,
   });
 
   const staffRepo = createStaffRepository(db);
@@ -112,6 +117,9 @@ export function createRealServices(
     kitchenService,
     kitchenDemoService,
     authService,
+    listReadyOrders: () => orderRepo.listByStatus('READY'),
+    listPreparingOrders: () => orderRepo.listByStatus('PREPARING'),
+    resetActiveOrder: () => activeStore.clear(),
   };
 }
 
@@ -135,11 +143,12 @@ export function createMockServices(
     },
   };
   const orderWorkflow = createOrderWorkflow(mockDb, orderRepo, clock);
+  const activeStore = createMemoryActiveOrderStore();
   const customerOrderService = createCustomerOrderService({
     menuRepo,
     orderRepo,
     orderWorkflow,
-    activeStore: createMemoryActiveOrderStore(),
+    activeStore,
   });
 
   const authService = createMockAuthService({
@@ -165,5 +174,8 @@ export function createMockServices(
     kitchenService,
     kitchenDemoService,
     authService,
+    listReadyOrders: () => orderRepo.listByStatus('READY'),
+    listPreparingOrders: () => orderRepo.listByStatus('PREPARING'),
+    resetActiveOrder: () => activeStore.clear(),
   };
 }
