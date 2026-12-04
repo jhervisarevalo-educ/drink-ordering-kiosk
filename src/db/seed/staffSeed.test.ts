@@ -68,4 +68,17 @@ describe('seedStaffIfEmpty (K9a / DB-09)', () => {
     }
     expect(createStaffRepository(db).count()).toBe(0);
   });
+
+  it('handles concurrent calls safely without UNIQUE constraint failure (React Strict Mode)', async () => {
+    const [first, second] = await Promise.all([
+      seedStaffIfEmpty(db, { clock: createFixedClock(NOW), iterations: TEST_ITERATIONS }),
+      seedStaffIfEmpty(db, { clock: createFixedClock(NOW), iterations: TEST_ITERATIONS }),
+    ]);
+
+    expect(first.ok).toBe(true);
+    expect(second.ok).toBe(true);
+    const createdCount = [first, second].filter((r) => r.ok && r.value).length;
+    expect(createdCount).toBe(1);
+    expect(createStaffRepository(db).count()).toBe(1);
+  });
 });

@@ -36,14 +36,20 @@ export async function seedStaffIfEmpty(db: Db, options: SeedStaffOptions = {})
     if(!hashed.ok)
         return hashed;
 
-    staffRepo.create({
-        username:      DEMO_STAFF_CREDENTIALS.username,
-        passwordHash:  hashed.value.hash, 
-        passwordSalt:  hashed.value.salt,
-        kdfIterations: hashed.value.iterations,
-        role:          DEMO_STAFF_CREDENTIALS.role, 
-        createdAt:     clock.nowIso(),
-    });
+    return db.transaction(() => {
+        // Re-check after async PBKDF2 yield (guards concurrent React Strict Mode startup)
+        if(staffRepo.count() > 0)
+            return ok(false);
 
-    return ok(true);
+        staffRepo.create({
+            username:      DEMO_STAFF_CREDENTIALS.username,
+            passwordHash:  hashed.value.hash, 
+            passwordSalt:  hashed.value.salt,
+            kdfIterations: hashed.value.iterations,
+            role:          DEMO_STAFF_CREDENTIALS.role, 
+            createdAt:     clock.nowIso(),
+        });
+
+        return ok(true);
+    });
 }
