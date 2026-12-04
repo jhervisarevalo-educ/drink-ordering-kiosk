@@ -28,36 +28,6 @@ function PlaceholderFrame({ badge, title, description }: PlaceholderFrameProps) 
     );
 }
 
-export function CustomerPlaceholder() {
-    return (
-        <PlaceholderFrame
-            badge="Route: /customer"
-            title="Customer Kiosk"
-            description="Placeholder shell created in F1. The three-panel customer kiosk will be built in tasks C1–C6."
-        />
-    );
-}
-
-export function KitchenLoginPlaceholder() {
-    return (
-        <PlaceholderFrame
-            badge="Route: /kitchen/login"
-            title="Kitchen Staff Login"
-            description="Placeholder shell created in F1. Local staff login will be wired here in task K3."
-        />
-    );
-}
-
-export function KitchenBoardPlaceholder() {
-    return (
-        <PlaceholderFrame
-            badge="Route: /kitchen"
-            title="Kitchen Ticket Board"
-            description="Placeholder shell created in F1. Route guard and kitchen board will be wired here in tasks K4–K8."
-        />
-    );
-}
-
 export function NotFoundPage() {
     return (
         <PlaceholderFrame

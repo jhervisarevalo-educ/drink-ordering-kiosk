@@ -10,7 +10,6 @@ import {
   type StorageMode,
 } from '../db/sqlite';
 import {
-  createMockServices,
   createRealServices,
   type AppServices,
 } from './services';
@@ -20,7 +19,7 @@ export type BootstrapResult =
       ok: true;
       services: AppServices;
       persistenceOk: boolean;
-      mode: 'kvvfs' | 'memory' | 'mock';
+      mode: 'kvvfs' | 'memory';
     }
   | {
       ok: false;
@@ -28,7 +27,6 @@ export type BootstrapResult =
     };
 
 export interface BootstrapOptions {
-  useMocks?: boolean;
   storageMode?: StorageMode;
   openDb?: (mode: StorageMode) => Promise<OpenResult>;
 }
@@ -36,18 +34,6 @@ export interface BootstrapOptions {
 export async function bootstrap(
   options: BootstrapOptions = {},
 ): Promise<BootstrapResult> {
-  const useMocks =
-    options.useMocks ?? import.meta.env.VITE_USE_MOCKS === 'true';
-
-  if (useMocks) {
-    return {
-      ok: true,
-      services: createMockServices(),
-      persistenceOk: true,
-      mode: 'mock',
-    };
-  }
-
   const mode: StorageMode = options.storageMode ?? 'kvvfs';
   const open = options.openDb ?? openDatabase;
 

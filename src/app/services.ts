@@ -18,6 +18,7 @@ import { createOrderWorkflow } from '../domain/orderWorkflow';
 import {
   createBrowserActiveOrderStore,
   createCustomerOrderService,
+  createMemoryActiveOrderStore,
 } from '../features/customer/customerOrderService';
 import {
   createKitchenDemoService,
@@ -114,7 +115,15 @@ export function createRealServices(
   };
 }
 
-export function createMockServices(clock: Clock = systemClock): AppServices {
+export interface MockServicesOptions {
+  clock?: Clock;
+  startLoggedIn?: boolean;
+}
+
+export function createMockServices(
+  options: MockServicesOptions = {},
+): AppServices {
+  const clock = options.clock ?? systemClock;
   const menuRepo = createMockMenuRepository();
   const orderRepo = createMockOrderRepository(menuRepo, {
     clock,
@@ -130,10 +139,13 @@ export function createMockServices(clock: Clock = systemClock): AppServices {
     menuRepo,
     orderRepo,
     orderWorkflow,
-    activeStore: createBrowserActiveOrderStore(),
+    activeStore: createMemoryActiveOrderStore(),
   });
 
-  const authService = createMockAuthService({ clock });
+  const authService = createMockAuthService({
+    clock,
+    startLoggedIn: options.startLoggedIn ?? false,
+  });
   const kitchenService = createKitchenService({ orderRepo, orderWorkflow });
   const kitchenDemoService = createKitchenDemoService({
     db: mockDb,
@@ -142,6 +154,8 @@ export function createMockServices(clock: Clock = systemClock): AppServices {
     orderWorkflow,
     authService,
     clearStorageFn: async () => {},
+    clearActiveCustomerOrder: () => {},
+    reload: () => {},
   });
 
   return {

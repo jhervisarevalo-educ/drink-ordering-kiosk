@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { StorageError } from '../db/errors';
 import { closeDatabase } from '../db/sqlite';
 import { bootstrap } from './bootstrap';
+import { createMockServices } from './services';
 
 afterEach(() => {
   closeDatabase();
@@ -10,7 +11,7 @@ afterEach(() => {
 
 describe('F8 bootstrap startup and storage failure handling', () => {
   it('opens SQLite, runs migrations, seeds menu, and returns real services', async () => {
-    const res = await bootstrap({ useMocks: false, storageMode: 'memory' });
+    const res = await bootstrap({ storageMode: 'memory' });
 
     expect(res.ok).toBe(true);
     if (res.ok) {
@@ -23,22 +24,18 @@ describe('F8 bootstrap startup and storage failure handling', () => {
     }
   });
 
-  it('returns mock services with fixture status board when useMocks is true', async () => {
-    const res = await bootstrap({ useMocks: true });
+  it('provides isolated in-memory fixture services for the /mockUp route', () => {
+    const services = createMockServices({ startLoggedIn: true });
 
-    expect(res.ok).toBe(true);
-    if (res.ok) {
-      expect(res.mode).toBe('mock');
-      expect(res.services.menuRepo.listCategories()).toHaveLength(7);
-      const board = res.services.customerOrderService.getStatusBoard();
-      expect(board.preparing.length).toBeGreaterThan(0);
-      expect(board.nowServing.length).toBeGreaterThan(0);
-    }
+    expect(services.menuRepo.listCategories()).toHaveLength(7);
+    expect(services.authService.isStaff()).toBe(true);
+    const board = services.customerOrderService.getStatusBoard();
+    expect(board.preparing.length).toBeGreaterThan(0);
+    expect(board.nowServing.length).toBeGreaterThan(0);
   });
 
   it('DB-12: maps simulated storage failure into a typed StorageError failure result', async () => {
     const res = await bootstrap({
-      useMocks: false,
       openDb: async () => {
         const quotaErr = new Error('Quota exceeded');
         quotaErr.name = 'QuotaExceededError';
@@ -55,7 +52,6 @@ describe('F8 bootstrap startup and storage failure handling', () => {
 
   it('maps unavailable storage errors cleanly for FatalErrorScreen', async () => {
     const res = await bootstrap({
-      useMocks: false,
       openDb: async () => {
         throw new StorageError('unavailable', 10);
       },
