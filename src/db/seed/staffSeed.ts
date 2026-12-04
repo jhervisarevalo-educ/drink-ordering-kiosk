@@ -28,7 +28,7 @@ export async function seedStaffIfEmpty(db: Db, options: SeedStaffOptions = {})
     const clock      = options.clock      ?? systemClock;
     const iterations = options.iterations ?? DEFAULT_KDF_ITERATIONS;
 
-    if(staffRepo.count() > 0) // if seeded already, then do it again bruh 😭🥀
+    if(staffRepo.count() > 0) // if seeded already, don't do it again bruh 😭🥀
         return ok(false);
 
     const hashed = await hashPassword(DEMO_STAFF_CREDENTIALS.password, iterations);

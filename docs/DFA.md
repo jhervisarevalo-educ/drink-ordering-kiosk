@@ -41,7 +41,7 @@ $$M = (Q, \Sigma, \delta, q_0, F)$$
 | `PREPARING` | `approve` | `READY` | Kitchen Staff | `ready_at` |
 | `READY` | `collect` | `PICKED_UP` | Customer | `picked_up_at` |
 | `ORDERING` | `cancel` | `CANCELLED` | Customer | `cancelled_at` |
-| `PREPARING` | `cancel` | `CANCELLED` | Customer | `cancelled_at` |
+| `PREPARING` | `cancel` | `CANCELLED` | Kitchen Staff *(also supported by domain/customer service)* | `cancelled_at` |
 
 ### 3.2 Complete Transition Matrix (All 20 State–Input Pairs)
 
