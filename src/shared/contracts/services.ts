@@ -16,7 +16,7 @@ export interface CustomerOrderService {
   collect(orderId: number): Result<Order>;
 
   getStatusBoard(): {
-    preparing:  string[];
+    preparing: string[];
     nowServing: string[];
   }
 }
@@ -26,11 +26,12 @@ export interface KitchenService {
   getProductTotals(): ProductTotal[];
   setLinePrepared(lineId: number, preparedQty: number): Result<void>;
   approve(orderId: number): Result<Order>; // ITEMS_INCOMPLETE | NOT_ALLOWED
+  cancel(orderId: number): Result<Order>;  // NOT_ALLOWED | NOT_FOUND
 }
 
 export interface AuthService {
   // AUTH_INVALID | AUTH_FORBIDDEN | CRYPTO_UNAVAILABLE
-  login(username: string, password: string): Promise<Result<Session>>; 
+  login(username: string, password: string): Promise<Result<Session>>;
   logout(): void;
   getSession(): Session | null;
   isStaff(): boolean; // re-verifies the user and role in SQLite

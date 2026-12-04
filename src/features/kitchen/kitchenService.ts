@@ -23,7 +23,7 @@ export function createKitchenService(deps: KitchenServiceDeps): KitchenService {
 
     return {
         listTickets(limit: number): Order[] {
-            if(!Number.isInteger(limit) || limit <= 0)
+            if (!Number.isInteger(limit) || limit <= 0)
                 return [];
 
             return orderRepo.listByStatus('PREPARING', { limit });
@@ -31,18 +31,18 @@ export function createKitchenService(deps: KitchenServiceDeps): KitchenService {
 
         getProductTotals(): ProductTotal[] {
             return orderRepo.aggregateByStatus('PREPARING');
-        }, 
+        },
 
         setLinePrepared(lineId: number, preparedQty: number): Result<void> {
-            if(!Number.isInteger(lineId)      || lineId <= 0 || 
-               !Number.isInteger(preparedQty) || preparedQty < 0)
+            if (!Number.isInteger(lineId) || lineId <= 0 ||
+                !Number.isInteger(preparedQty) || preparedQty < 0)
                 return err('INVALID_INPUT', 'Invalid prepared quantity.');
 
             try {
                 orderRepo.setLinePrepared(lineId, preparedQty);
             } catch (e) {
                 // e.g. preparedQty > line.quantity rejected by SQLite CHECK
-                if(e instanceof StorageError && e.kind === 'constraint')
+                if (e instanceof StorageError && e.kind === 'constraint')
                     return err('INVALID_INPUT', 'Prepared quantity exceeds item quantity.');
                 throw e;
             }
@@ -52,12 +52,12 @@ export function createKitchenService(deps: KitchenServiceDeps): KitchenService {
 
         approve(orderId: number): Result<Order> {
             const order = orderRepo.findById(orderId);
-            if(order === null) 
+            if (order === null)
                 return err('NOT_FOUND', 'Order not found.');
 
             // If approve isnt valid from current status (i.e. not PREPARING),
             // delegate so the workflow returns NOT_ALLOWED
-            if(!step(order.status, 'approve').ok)
+            if (!step(order.status, 'approve').ok)
                 return orderWorkflow.applyEvent(orderId, 'approve');
 
             // order must have at least one line, and every line must be fully
@@ -66,11 +66,16 @@ export function createKitchenService(deps: KitchenServiceDeps): KitchenService {
                 order.lines.length > 0 &&
                 order.lines.every((line) => line.preparedQty >= line.quantity);
 
-            if(!isEveryLineChecked) 
+            if (!isEveryLineChecked)
                 return err('ITEMS_INCOMPLETE', 'Check all items before approving.');
 
             // perform the state transition. PREPARING -> READY
             return orderWorkflow.applyEvent(orderId, 'approve');
+        },
+
+        cancel(orderId: number): Result<Order> {
+            // perform the state transition. PREPARING -> CANCELLED (DFA enforces validity)
+            return orderWorkflow.applyEvent(orderId, 'cancel');
         },
     };
 }

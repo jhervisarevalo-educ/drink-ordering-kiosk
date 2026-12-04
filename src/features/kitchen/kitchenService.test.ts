@@ -215,4 +215,36 @@ describe('KitchenService (KI-01 .. KI-06)', () => {
       { categoryName: categories[0].name, itemName: mango.name, totalQuantity: 3 },
     ]);
   });
+
+  it('KI-07: cancelling a PREPARING order moves it to CANCELLED, clears it from board & totals, and rejects READY', () => {
+    const { menuRepo, orderRepo, kitchen } = setup();
+    const item = menuRepo.listItems(menuRepo.listCategories()[0].id)[0];
+
+    const order = createPreparingOrder('K70001', '2026-12-04T09:00:00.000Z', [
+      { menuItemId: item.id, quantity: 2 },
+    ]);
+
+    const cancelled = kitchen.cancel(order.id);
+    expect(cancelled.ok).toBe(true);
+    if (cancelled.ok) {
+      expect(cancelled.value.status).toBe('CANCELLED');
+      expect(cancelled.value.cancelledAt).toBe(APPROVED_AT);
+    }
+    expect(kitchen.listTickets(6)).toEqual([]);
+    expect(kitchen.getProductTotals()).toEqual([]);
+
+    // READY order cannot be cancelled through the DFA
+    const readyOrder = createPreparingOrder('K70002', '2026-12-04T09:05:00.000Z', [
+      { menuItemId: item.id, quantity: 1 },
+    ]);
+    kitchen.setLinePrepared(readyOrder.lines[0].id, 1);
+    expect(kitchen.approve(readyOrder.id).ok).toBe(true);
+
+    const cancelReady = kitchen.cancel(readyOrder.id);
+    expect(cancelReady).toEqual({
+      ok: false,
+      error: { code: 'NOT_ALLOWED', message: 'Action not allowed.' },
+    });
+    expect(orderRepo.findById(readyOrder.id)?.status).toBe('READY');
+  });
 });

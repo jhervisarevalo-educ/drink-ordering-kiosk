@@ -1,4 +1,5 @@
 // src/features/kitchen/components/TicketCard.tsx
+import { allowedEvents } from '../../../domain/orderDfa';
 import type { Order, OrderLine } from '../../../shared/types/order';
 import {
   formatElapsedTime,
@@ -11,6 +12,7 @@ export interface TicketCardProps {
   nowMs: number;
   onToggleLine: (line: OrderLine) => void;
   onApprove: (orderId: number) => void;
+  onCancel: (orderId: number) => void;
 }
 
 export function TicketCard({
@@ -18,8 +20,10 @@ export function TicketCard({
   nowMs,
   onToggleLine,
   onApprove,
+  onCancel,
 }: TicketCardProps) {
   const allChecked = isTicketAllChecked(order);
+  const canCancel = allowedEvents(order.status).includes('cancel');
   const elapsedLabel = formatElapsedTime(order.confirmedAt, nowMs);
 
   return (
@@ -92,8 +96,23 @@ export function TicketCard({
         </ul>
       </div>
 
-      {/* Confirm (approve) pill button matching Figma (18:208 / 25:57) */}
-      <footer className="flex shrink-0 justify-end px-3 py-3">
+      {/* Ticket action bar: cancel order (PREPARING -> CANCELLED) and confirm (PREPARING -> READY) */}
+      <footer className="flex shrink-0 items-center justify-between gap-2 px-3 py-3">
+        <button
+          type="button"
+          disabled={!canCancel}
+          onClick={() => onCancel(order.id)}
+          className={[
+            'flex h-[30px] items-center justify-center rounded-[20px] border bg-white px-3 text-[14px] font-normal leading-none transition',
+            'focus:outline-none focus-visible:ring-2 focus-visible:ring-kitchen-ticket-red',
+            canCancel
+              ? 'cursor-pointer border-kitchen-ticket-red text-kitchen-ticket-red hover:bg-kitchen-ticket-red hover:text-white'
+              : 'cursor-not-allowed border-black/22 text-black/22',
+          ].join(' ')}
+        >
+          cancel order
+        </button>
+
         <button
           type="button"
           disabled={!allChecked}

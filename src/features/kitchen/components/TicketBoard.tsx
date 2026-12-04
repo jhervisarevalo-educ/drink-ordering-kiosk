@@ -8,6 +8,7 @@ export interface TicketBoardProps {
   nowMs: number;
   onToggleLine: (line: OrderLine) => void;
   onApprove: (orderId: number) => void;
+  onCancel: (orderId: number) => void;
 }
 
 export function TicketBoard({
@@ -15,6 +16,7 @@ export function TicketBoard({
   nowMs,
   onToggleLine,
   onApprove,
+  onCancel,
 }: TicketBoardProps) {
   const slotCount = getBoardSlotCount(tickets.length);
 
@@ -34,6 +36,7 @@ export function TicketBoard({
                 nowMs={nowMs}
                 onToggleLine={onToggleLine}
                 onApprove={onApprove}
+                onCancel={onCancel}
               />
             );
           }

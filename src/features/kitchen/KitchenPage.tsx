@@ -30,6 +30,7 @@ export function KitchenPage() {
     clearNotice,
     toggleLine,
     approveTicket,
+    cancelTicket,
     refresh,
   } = useTickets(kitchenService);
 
@@ -192,6 +193,7 @@ export function KitchenPage() {
             nowMs={nowMs}
             onToggleLine={toggleLine}
             onApprove={approveTicket}
+            onCancel={cancelTicket}
           />
         </div>
       </div>
