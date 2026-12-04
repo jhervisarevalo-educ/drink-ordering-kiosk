@@ -48,15 +48,15 @@ export function ClaimPanel({ order, onCollect }: ClaimPanelProps) {
   return (
     <aside
       aria-label="Order claiming"
-      className="flex flex-col items-center justify-between rounded-2xl bg-kiosk-surface p-6 text-center shadow-sm border border-kiosk-border/60 lg:h-[730px]"
+      className="flex flex-col items-center justify-between gap-4 rounded-2xl border border-kiosk-border/60 bg-kiosk-surface p-4 text-center shadow-sm lg:h-full lg:min-h-0 lg:overflow-y-auto overscroll-contain xl:p-6"
     >
-      <h2 className="pt-2 text-lg font-extrabold uppercase tracking-wider text-kiosk-text">
+      <h2 className="shrink-0 pt-1 text-lg font-extrabold uppercase tracking-wider text-kiosk-text">
         CLAIM FOOD
       </h2>
 
       {order ? (
-        <div className="flex flex-col items-center gap-4 my-auto">
-          <div className="flex h-56 w-56 items-center justify-center rounded-2xl border border-kiosk-border bg-white p-2">
+        <div className="my-auto flex w-full flex-col items-center gap-4">
+          <div className="flex aspect-square w-full max-w-[180px] items-center justify-center rounded-2xl border border-kiosk-border bg-white p-2 xl:max-w-[224px]">
             {qrDataUrl ? (
               <img
                 src={qrDataUrl}
@@ -69,7 +69,7 @@ export function ClaimPanel({ order, onCollect }: ClaimPanelProps) {
           </div>
 
           <div className="space-y-1">
-            <p className="font-mono text-3xl font-extrabold tracking-wider text-status-ready">
+            <p className="font-mono text-2xl font-extrabold tracking-wider text-status-ready xl:text-3xl">
               {order.code}
             </p>
             <p className="text-xs font-semibold uppercase tracking-wider text-kiosk-muted">
@@ -78,8 +78,8 @@ export function ClaimPanel({ order, onCollect }: ClaimPanelProps) {
           </div>
         </div>
       ) : (
-        <div className="flex flex-col items-center gap-3 my-auto px-2">
-          <div className="flex h-48 w-48 items-center justify-center rounded-2xl border-2 border-dashed border-kiosk-border bg-kiosk-tile">
+        <div className="my-auto flex w-full flex-col items-center gap-3 px-2">
+          <div className="flex aspect-square w-full max-w-[164px] items-center justify-center rounded-2xl border-2 border-dashed border-kiosk-border bg-kiosk-tile xl:max-w-[192px]">
             <span className="text-xs font-medium text-kiosk-muted">
               QR Code
             </span>
@@ -90,7 +90,7 @@ export function ClaimPanel({ order, onCollect }: ClaimPanelProps) {
         </div>
       )}
 
-      <div className="w-full pt-2">
+      <div className="w-full shrink-0 pt-2">
         {order && canCollect ? (
           <Button
             variant="success"

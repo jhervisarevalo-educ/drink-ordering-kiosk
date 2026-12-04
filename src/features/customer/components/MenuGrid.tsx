@@ -38,7 +38,7 @@ export function MenuGrid({
   }
 
   return (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 content-start">
+    <div className="grid grid-cols-2 content-start gap-3 sm:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3">
       {items.map((item) => {
         const qty = quantitiesByItemId[item.id] ?? 0;
         const swatch = ITEM_SWATCHES[item.id % ITEM_SWATCHES.length];
@@ -50,7 +50,7 @@ export function MenuGrid({
             disabled={disabled}
             onClick={() => onAddItem(item.id)}
             className={[
-              'relative flex flex-col items-center justify-between gap-2 rounded-xl border p-3 text-center transition min-h-[138px]',
+              'relative flex min-h-[124px] flex-col items-center justify-between gap-2 rounded-xl border p-3 text-center transition xl:min-h-[136px]',
               'focus:outline-none focus:ring-2 focus:ring-kiosk-cta',
               'disabled:cursor-not-allowed disabled:opacity-50',
               qty > 0
@@ -71,12 +71,12 @@ export function MenuGrid({
               <img
                 src={item.imagePath}
                 alt={item.name}
-                className="h-16 w-16 rounded-lg object-cover"
+                className="h-14 w-14 rounded-lg object-cover xl:h-16 xl:w-16"
               />
             ) : (
               <span
                 aria-hidden="true"
-                className={`mt-1 flex h-14 w-14 items-center justify-center rounded-2xl text-base font-bold ${swatch}`}
+                className={`mt-1 flex h-12 w-12 items-center justify-center rounded-2xl text-sm font-bold xl:h-14 xl:w-14 xl:text-base ${swatch}`}
               >
                 {getItemBadge(item.name)}
               </span>

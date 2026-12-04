@@ -81,10 +81,10 @@ export function CustomerPage() {
   };
 
   return (
-    <main className="min-h-screen bg-kiosk-bg px-4 py-6 text-kiosk-text sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-[1260px] space-y-4">
+    <main className="flex min-h-dvh flex-col bg-kiosk-bg px-4 py-4 text-kiosk-text sm:px-6 lg:h-dvh lg:overflow-hidden lg:px-8 lg:py-5">
+      <div className="mx-auto flex w-full max-w-[1270px] flex-1 flex-col gap-3 lg:min-h-0">
         {/* Compact kiosk header */}
-        <header className="flex flex-wrap items-center justify-between gap-3">
+        <header className="flex shrink-0 flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <h1 className="text-lg font-bold tracking-tight text-kiosk-text">
               Customer Kiosk
@@ -109,15 +109,17 @@ export function CustomerPage() {
 
         {/* Notice banner for DFA rejections & confirmations */}
         {notice && (
-          <Notice
-            message={notice.message}
-            tone={notice.tone}
-            onDismiss={clearNotice}
-          />
+          <div className="shrink-0">
+            <Notice
+              message={notice.message}
+              tone={notice.tone}
+              onDismiss={clearNotice}
+            />
+          </div>
         )}
 
         {/* Three-panel landscape kiosk matching Figma Wireframe (6:13) */}
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[282px_minmax(0,1fr)_282px] items-start">
+        <div className="grid grid-cols-1 gap-5 lg:min-h-0 lg:flex-1 lg:grid-cols-[230px_minmax(0,1fr)_240px] lg:items-stretch xl:gap-6 xl:grid-cols-[282px_minmax(0,1fr)_282px]">
           {/* Left Panel: Preparing & Now Serving */}
           <StatusPanel
             preparing={board.preparing}
@@ -128,10 +130,10 @@ export function CustomerPage() {
           {/* Center Panel: Menu / Cart / Order Status */}
           <section
             aria-label="Order workspace"
-            className="flex flex-col rounded-2xl bg-kiosk-surface p-6 shadow-sm border border-kiosk-border/60 min-h-[540px] lg:h-[730px]"
+            className="flex min-h-[520px] flex-col rounded-2xl border border-kiosk-border/60 bg-kiosk-surface p-4 shadow-sm sm:p-5 lg:h-full lg:min-h-0 lg:overflow-hidden xl:p-6"
           >
             {effectiveMode === 'menu' && (
-              <div className="flex flex-1 flex-col gap-5 sm:flex-row overflow-hidden">
+              <div className="flex min-h-0 flex-1 flex-col gap-4 sm:flex-row">
                 <CategoryRail
                   categories={categories}
                   selectedCategoryId={activeCategoryId}
@@ -141,8 +143,8 @@ export function CustomerPage() {
                   }}
                 />
 
-                <div className="flex flex-1 flex-col justify-between gap-4 overflow-hidden">
-                  <div className="flex-1 overflow-y-auto pr-1">
+                <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-3">
+                  <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2.5 py-2">
                     <MenuGrid
                       items={items}
                       quantitiesByItemId={quantitiesByItemId}
@@ -153,13 +155,15 @@ export function CustomerPage() {
                     />
                   </div>
 
-                  <CartBar
-                    totalItems={totalCartItems}
-                    onOpenCart={() => {
-                      clearNotice();
-                      setDraftView('cart');
-                    }}
-                  />
+                  <div className="shrink-0">
+                    <CartBar
+                      totalItems={totalCartItems}
+                      onOpenCart={() => {
+                        clearNotice();
+                        setDraftView('cart');
+                      }}
+                    />
+                  </div>
                 </div>
               </div>
             )}

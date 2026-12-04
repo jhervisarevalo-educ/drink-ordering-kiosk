@@ -33,7 +33,7 @@ export function CategoryRail({
   return (
     <nav
       aria-label="Menu categories"
-      className="flex flex-row gap-2.5 overflow-x-auto pb-1 sm:flex-col sm:overflow-x-visible sm:overflow-y-auto sm:pb-0 sm:pr-1 sm:w-[132px] sm:shrink-0"
+      className="flex flex-row gap-2.5 overflow-x-auto p-1.5 pb-2 overscroll-contain sm:h-full sm:min-h-0 sm:w-[116px] sm:shrink-0 sm:flex-col sm:overflow-x-hidden sm:overflow-y-auto sm:p-1.5 sm:pr-2 xl:w-[132px]"
     >
       {categories.map((category, index) => {
         const isSelected = category.id === selectedCategoryId;
@@ -46,7 +46,7 @@ export function CategoryRail({
             onClick={() => onSelect(category.id)}
             aria-pressed={isSelected}
             className={[
-              'flex shrink-0 flex-col items-center justify-center gap-2 rounded-xl border p-3 text-center transition min-w-[104px] sm:min-w-0 sm:min-h-[104px]',
+              'flex shrink-0 flex-col items-center justify-center gap-1.5 rounded-xl border p-2.5 text-center transition min-w-[100px] sm:min-w-0 sm:min-h-[84px]',
               'focus:outline-none focus:ring-2 focus:ring-kiosk-cta',
               isSelected
                 ? 'border-kiosk-cta bg-kiosk-cta/5 shadow-sm'
@@ -57,12 +57,12 @@ export function CategoryRail({
               <img
                 src={category.imagePath}
                 alt={category.name}
-                className="h-14 w-14 rounded-lg object-cover"
+                className="h-12 w-12 rounded-lg object-cover"
               />
             ) : (
               <span
                 aria-hidden="true"
-                className={`flex h-12 w-12 items-center justify-center rounded-full text-sm font-bold ${accent}`}
+                className={`flex h-10 w-10 items-center justify-center rounded-full text-xs font-bold ${accent}`}
               >
                 {getInitials(category.name)}
               </span>

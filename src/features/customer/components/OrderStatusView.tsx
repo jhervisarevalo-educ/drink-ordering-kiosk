@@ -41,8 +41,8 @@ export function OrderStatusView({
   const activeStepIndex = PROGRESS_STEPS.indexOf(order.status);
 
   return (
-    <div className="flex flex-1 flex-col justify-between gap-5">
-      <div className="space-y-5 overflow-y-auto pr-1">
+    <div className="flex min-h-0 flex-1 flex-col justify-between gap-5">
+      <div className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain p-1">
         <div className="flex items-start justify-between gap-3 border-b border-kiosk-border pb-4">
           <div className="space-y-1">
             <p className="text-xs font-semibold uppercase tracking-wider text-kiosk-muted">
@@ -131,7 +131,7 @@ export function OrderStatusView({
       </div>
 
       {/* DFA-gated action bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-kiosk-border pt-4">
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-t border-kiosk-border pt-4">
         <Button
           variant="danger"
           size="md"

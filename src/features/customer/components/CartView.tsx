@@ -26,8 +26,8 @@ export function CartView({
     : 0;
 
   return (
-    <div className="flex flex-1 flex-col justify-between gap-4">
-      <div className="space-y-4 overflow-y-auto pr-1">
+    <div className="flex min-h-0 flex-1 flex-col justify-between gap-4">
+      <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain p-1">
         <div className="flex items-center justify-between gap-3 border-b border-kiosk-border pb-3">
           <div>
             <h2 className="text-xl font-bold text-kiosk-text">Your Order</h2>
@@ -97,7 +97,7 @@ export function CartView({
       </div>
 
       {/* Confirm & Cancel controls (G-06) */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-kiosk-border pt-4">
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-t border-kiosk-border pt-4">
         <Button
           variant="secondary"
           size="md"

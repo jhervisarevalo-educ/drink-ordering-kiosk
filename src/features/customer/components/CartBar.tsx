@@ -11,11 +11,11 @@ export function CartBar({
   onOpenCart,
 }: CartBarProps) {
   return (
-    <div className="relative pt-2">
+    <div className="relative pt-2 pr-2.5 pb-1 pl-2.5">
       <button
         type="button"
         onClick={onOpenCart}
-        className="flex w-full items-center justify-center gap-4 rounded-2xl bg-kiosk-cta px-6 py-4 text-white shadow-sm transition hover:bg-kiosk-cta-hover focus:outline-none focus:ring-2 focus:ring-kiosk-cta focus:ring-offset-2"
+        className="flex w-full items-center justify-center gap-3.5 rounded-2xl bg-kiosk-cta px-5 py-3.5 text-white shadow-sm transition hover:bg-kiosk-cta-hover focus:outline-none focus:ring-2 focus:ring-kiosk-cta focus:ring-offset-2 xl:gap-4 xl:px-6 xl:py-4"
       >
         <span
           aria-hidden="true"
@@ -45,7 +45,7 @@ export function CartBar({
       {totalItems > 0 && (
         <span
           aria-label={`${totalItems} items in cart`}
-          className="pointer-events-none absolute -right-2 top-0 flex h-7 min-w-7 items-center justify-center rounded-full bg-kiosk-text px-2 text-xs font-bold text-white shadow-sm"
+          className="pointer-events-none absolute right-0.5 top-0 flex h-7 min-w-7 items-center justify-center rounded-full bg-kiosk-text px-2 text-xs font-bold text-white shadow-sm"
         >
           {totalItems}
         </span>
