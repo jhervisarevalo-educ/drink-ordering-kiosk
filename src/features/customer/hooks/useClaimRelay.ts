@@ -102,7 +102,7 @@ export function useClaimRelay({
         servingCode ? { code: servingCode, lines } : { code: null, lines: [] },
       ),
     }).catch(() => {
-      // Non-fatal: manual Collect Food button remains available
+      // Non-fatal: manual Collect Drink button remains available
     });
   }, [servingCode, servingLinesKey]);
 

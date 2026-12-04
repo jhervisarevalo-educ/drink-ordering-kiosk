@@ -62,7 +62,7 @@ export function ClaimPanel({
       className="flex flex-col items-center justify-between gap-4 rounded-3xl border-2 border-kiosk-border/80 bg-kiosk-surface p-5 text-center shadow-kiosk-panel lg:h-full lg:min-h-0 lg:overflow-y-auto overscroll-contain xl:p-6"
     >
       <h2 className="shrink-0 pt-1 font-display text-kiosk-title font-extrabold uppercase tracking-wider text-kiosk-text">
-        CLAIM FOOD
+        CLAIM DRINK
       </h2>
 
       {claimOrder && readyCode ? (
@@ -118,7 +118,7 @@ export function ClaimPanel({
             onClick={() => onCollect(claimOrder.id)}
             className="inline-flex min-h-[58px] w-full items-center justify-center rounded-2xl bg-status-ready px-5 font-display text-lg font-extrabold text-white shadow-kiosk-card transition-transform duration-100 active:scale-[0.97] active:brightness-90"
           >
-            Collect Food
+            Collect Drink
           </button>
         ) : (
           <p className="text-xs font-medium text-kiosk-muted">

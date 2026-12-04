@@ -27,7 +27,7 @@ afterEach(() => {
   closeDatabase();
 });
 
-describe('FIFO Claim Food QR queue flow', () => {
+describe('FIFO Claim Drink QR queue flow', () => {
   it('shows no ready order during ORDERING or PREPARING, queues READY orders FIFO, and advances on collect', () => {
     const services = createRealServices(db, steppingClock);
     const {

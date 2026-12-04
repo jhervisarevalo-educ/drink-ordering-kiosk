@@ -1,8 +1,8 @@
-# DFA-Based Food Ordering Kiosk
+# DFA-Based Drink Ordering Kiosk
 
-A browser-only, two-sided food ordering kiosk built for **Automata Theory and Formal Language (CS205-2)**.
+A browser-only, two-sided drink ordering kiosk built for **Automata Theory and Formal Language (CS205-2)**.
 
-The **Customer** view lets diners browse the menu, build a cart, confirm or cancel orders, track live *Preparing* / *Now Serving* status with an offline QR code, and collect ready orders. The **Kitchen** view (behind local staff login) displays incoming `PREPARING` tickets, per-item prep checkboxes, aggregated product totals, and order approval.
+The **Customer** view lets customers browse the menu, build a cart, confirm or cancel orders, track live *Preparing* / *Now Serving* status with an offline QR code, and collect ready orders. The **Kitchen** view (behind local staff login) displays incoming `PREPARING` tickets, per-item prep checkboxes, aggregated product totals, and order approval.
 
 Every order state transition is strictly governed by a **Deterministic Finite Automaton (DFA)**, and all application data persists locally in **SQLite (WASM)** backed by `kvvfs` (`window.localStorage`) — with **no backend server** required.
 
@@ -91,7 +91,7 @@ npm run lint       # Run ESLint
 ## Project File Structure
 
 ```text
-food-ordering-kiosk/
+drink-ordering-kiosk/
 ├─ index.html
 ├─ package.json
 ├─ vite.config.ts               # Vite + Tailwind v4 + Vitest + sqlite-wasm optimizeDeps.exclude

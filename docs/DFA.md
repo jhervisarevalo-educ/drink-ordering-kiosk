@@ -1,4 +1,4 @@
-# Formal DFA Specification — Food Ordering Kiosk (D1)
+# Formal DFA Specification — Drink Ordering Kiosk (D1)
 
 > **Course:** Automata Theory and Formal Language (CS205-2)
 > **Implementation:** `src/domain/orderDfa.ts` (pure automaton) & `src/domain/orderWorkflow.ts` (transactional persistence)
@@ -8,7 +8,7 @@
 
 ## 1. Purpose
 
-Every order in the Food Ordering Kiosk follows a single, deterministic lifecycle governed by a **Deterministic Finite Automaton (DFA)**. The DFA acts as the **single source of truth** on whether a requested action is legal from an order's current state:
+Every order in the Drink Ordering Kiosk follows a single, deterministic lifecycle governed by a **Deterministic Finite Automaton (DFA)**. The DFA acts as the **single source of truth** on whether a requested action is legal from an order's current state:
 
 - Valid `(state, input)` pairs advance the order to its documented next state and persist the corresponding timestamp in one SQLite transaction.
 - Invalid `(state, input)` pairs are rejected with `"Action not allowed."`, leaving the order's state and database row completely unchanged.
@@ -98,7 +98,7 @@ Accordingly, $\delta$ is modeled as a **partial transition function**:
 - Only **`PICKED_UP`** is in the accepting set $F$. A `CANCELLED` order ended cleanly, but did **not** complete a fulfilled customer transaction (`D-04`, `D-05`).
 
 ### 5.3 Why `READY + cancel` Is Rejected (`D-06`)
-Once Kitchen Staff approves an order (`PREPARING -> READY`), the food is already prepared and waiting at the counter (*Now Serving*). Disallowing `cancel` from `READY` prevents cancelling finished food and matches the documented transition table.
+Once Kitchen Staff approves an order (`PREPARING -> READY`), the drink is already prepared and waiting at the counter (*Now Serving*). Disallowing `cancel` from `READY` prevents cancelling finished drinks and matches the documented transition table.
 
 ### 5.4 Boundary: Application Rules Outside the DFA
 Not every user interaction is a DFA event. Keeping non-lifecycle rules outside `orderDfa.ts` ensures the automaton stays minimal and faithful to the formal specification:

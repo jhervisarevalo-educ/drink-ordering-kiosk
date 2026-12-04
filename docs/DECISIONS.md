@@ -5,7 +5,7 @@
 
 ## D2: Pinned SQLite WASM Version & Supporting Dependencies
 - `@sqlite.org/sqlite-wasm` is pinned exactly to `3.54.1-build1` (no `^` or `~`) in `package.json`, per `SPIKE_REPORT.md` and Risk T-11.
-- `qrcode` (plus `@types/qrcode`) is added per Section 3.2 & Risk S-01 so the Customer **CLAIM FOOD** panel renders order-code QR codes completely offline with no external image/API calls.
+- `qrcode` (plus `@types/qrcode`) is added per Section 3.2 & Risk S-01 so the Customer **CLAIM DRINK** panel renders order-code QR codes completely offline with no external image/API calls.
 
 ## D3: Resolved Open Items (Section 16.3 Defaults)
 - **G-03 (Menu):** Use the 7-category Fruitas menu seeded in `src/db/seed/menuSeed.ts` (*One-Fruit Shakes*, *Two-Fruit Shakes*, *Seasonal Fruit Specials*, *Four Seasons*, *Dessert Shakes*, *Coco Specials*, *Fresh Fruit Juices*).
@@ -41,5 +41,5 @@
 - `seedMenuIfEmpty` automatically backfills missing `price_cents` and v1 `order_items.unit_price_cents` (where `0`) for existing `kvvfs` browser databases.
 
 ## D7: Optional Local Wi-Fi QR Claim Relay (`vite/claimRelayPlugin.ts`)
-- During `npm run dev`, a lightweight Vite dev-server plugin (`server.host: true`) exposes `/api/claim-relay/info`, `/api/claim-relay/serving`, `/api/claim-relay/events` (SSE), and `/claim/:code` so scanning the **CLAIM FOOD** QR code with a smartphone on the same Wi-Fi immediately triggers `customerOrderService.collectOrder()` on the kiosk (`READY` → `COLLECTED` via `orderWorkflow.ts`).
-- The kiosk itself continues to run on `http://localhost:5173` (preserving Web Crypto PBKDF2 and SQLite `kvvfs`), while static builds gracefully fall back to encoding the plain order code with the manual **Collect Food** button.
+- During `npm run dev`, a lightweight Vite dev-server plugin (`server.host: true`) exposes `/api/claim-relay/info`, `/api/claim-relay/serving`, `/api/claim-relay/events` (SSE), and `/claim/:code` so scanning the **CLAIM DRINK** QR code with a smartphone on the same Wi-Fi immediately triggers `customerOrderService.collectOrder()` on the kiosk (`READY` → `COLLECTED` via `orderWorkflow.ts`).
+- The kiosk itself continues to run on `http://localhost:5173` (preserving Web Crypto PBKDF2 and SQLite `kvvfs`), while static builds gracefully fall back to encoding the plain order code with the manual **Collect Drink** button.

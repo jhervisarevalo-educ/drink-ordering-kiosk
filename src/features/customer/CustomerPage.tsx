@@ -308,7 +308,7 @@ export function CustomerPage() {
             )}
           </section>
 
-          {/* Right Panel: Claim Food — Ready-Only FIFO QR Queue */}
+          {/* Right Panel: Claim Drink — Ready-Only FIFO QR Queue */}
           <ClaimPanel
             claimOrder={currentClaimOrder}
             claimQrValue={claimQrValue}

@@ -6,7 +6,7 @@ export function LandingPage() {
             <div className="w-full max-w-3xl space-y-8">
                 <header className="text-center space-y-2">
                     <p className="text-xs font-semibold uppercase tracking-widest text-kiosk-muted">
-                        DFA-Based Food Ordering Kiosk
+                        DFA-Based Drink Ordering Kiosk
                     </p>
                     <h1 className="text-4xl font-bold tracking-tight">Choose a Screen</h1>
                     <p className="text-sm text-kiosk-muted">
