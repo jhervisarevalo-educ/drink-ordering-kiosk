@@ -1,6 +1,10 @@
 // src/features/customer/components/ProductDetailView.tsx
 import { useState } from 'react';
 import type { MenuItem } from '../../../shared/types/menu';
+import {
+  calculateLineTotalCents,
+  formatPrice,
+} from '../../../shared/utils/price';
 import { getItemDescription } from '../menuDescriptions';
 
 export interface ProductDetailViewProps {
@@ -35,6 +39,7 @@ export function ProductDetailView({
 
   const swatch = ITEM_SWATCHES[item.id % ITEM_SWATCHES.length];
   const description = getItemDescription(categoryName, item.name);
+  const lineSubtotalCents = calculateLineTotalCents(item.priceCents, quantity);
 
   return (
     <div className="flex min-h-0 flex-1 flex-col justify-between gap-4">
@@ -78,6 +83,9 @@ export function ProductDetailView({
             <h2 className="font-display text-3xl font-extrabold tracking-tight text-kiosk-text">
               {item.name}
             </h2>
+            <p className="font-display text-2xl font-extrabold tabular-nums text-kiosk-cta">
+              {formatPrice(item.priceCents)}
+            </p>
             <p className="text-kiosk-body font-medium leading-relaxed text-kiosk-muted">
               {description}
             </p>
@@ -130,9 +138,13 @@ export function ProductDetailView({
         <button
           type="button"
           onClick={() => onAddToBasket(item, quantity)}
-          className="inline-flex min-h-[58px] flex-1 items-center justify-center gap-3 rounded-2xl bg-kiosk-cta px-6 font-display text-lg font-extrabold text-white shadow-kiosk-cta transition-transform duration-100 active:scale-[0.98] active:bg-kiosk-cta-pressed"
+          className="inline-flex min-h-[58px] flex-1 items-center justify-center gap-2.5 rounded-2xl bg-kiosk-cta px-6 font-display text-lg font-extrabold text-white shadow-kiosk-cta transition-transform duration-100 active:scale-[0.98] active:bg-kiosk-cta-pressed"
         >
           <span>Add to Basket</span>
+          <span aria-hidden="true" className="opacity-75">
+            &bull;
+          </span>
+          <span className="tabular-nums">{formatPrice(lineSubtotalCents)}</span>
         </button>
       </div>
     </div>

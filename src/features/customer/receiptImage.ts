@@ -1,10 +1,11 @@
 // src/features/customer/receiptImage.ts
 import type { Order } from '../../shared/types/order';
+import { formatPrice } from '../../shared/utils/price';
 
 const CANVAS_WIDTH = 480;
 const PADDING_X = 36;
 const CONTENT_WIDTH = CANVAS_WIDTH - PADDING_X * 2;
-const MONO_FONT = '"Consolas", "Courier New", ui-monospace, monospace';
+const MONO_FONT = '"Consolas", "Courier New", "Segoe UI", ui-monospace, monospace';
 
 function drawDashedRule(
   ctx: CanvasRenderingContext2D,
@@ -52,7 +53,7 @@ export function renderOrderReceiptDataUrl(order: Order): string | null {
 
   const lineHeight = 32;
   const itemRowsHeight = Math.max(1, order.lines.length) * lineHeight;
-  const totalHeight = 340 + itemRowsHeight + 90;
+  const totalHeight = 340 + itemRowsHeight + 132;
 
   const canvas = document.createElement('canvas');
   canvas.width = CANVAS_WIDTH;
@@ -92,38 +93,53 @@ export function renderOrderReceiptDataUrl(order: Order): string | null {
   ctx.font = `bold 16px ${MONO_FONT}`;
   ctx.textAlign = 'left';
   ctx.fillText('QTY', PADDING_X, 256);
-  ctx.fillText('ITEM', PADDING_X + 74, 256);
+  ctx.fillText('ITEM', PADDING_X + 64, 256);
+  ctx.textAlign = 'right';
+  ctx.fillText('AMOUNT', CANVAS_WIDTH - PADDING_X, 256);
   drawDashedRule(ctx, 278, 'single');
 
-  // Ordered items
-  ctx.font = `18px ${MONO_FONT}`;
+  // Ordered items with right-aligned line amounts
   let y = 306;
   for (const line of order.lines) {
+    const amountText = formatPrice(line.lineTotalCents);
+
+    ctx.textAlign = 'right';
+    ctx.font = `18px ${MONO_FONT}`;
+    const amountWidth = ctx.measureText(amountText).width;
+    ctx.fillText(amountText, CANVAS_WIDTH - PADDING_X, y);
+
     ctx.textAlign = 'left';
     ctx.font = `bold 18px ${MONO_FONT}`;
     ctx.fillText(`${line.quantity}x`, PADDING_X, y);
 
     ctx.font = `18px ${MONO_FONT}`;
-    const fittedName = truncateToFit(ctx, line.itemName, CONTENT_WIDTH - 78);
-    ctx.fillText(fittedName, PADDING_X + 74, y);
+    const maxItemWidth = Math.max(80, CONTENT_WIDTH - 64 - amountWidth - 14);
+    const fittedName = truncateToFit(ctx, line.itemName, maxItemWidth);
+    ctx.fillText(fittedName, PADDING_X + 64, y);
     y += lineHeight;
   }
 
-  // Total items footer
+  // Summary footer (TOTAL ITEMS + bold TOTAL)
   const totalQty = order.lines.reduce((sum, line) => sum + line.quantity, 0);
   drawDashedRule(ctx, y + 6, 'single');
 
-  ctx.font = `bold 18px ${MONO_FONT}`;
+  ctx.font = `16px ${MONO_FONT}`;
   ctx.textAlign = 'left';
-  ctx.fillText('TOTAL ITEMS', PADDING_X, y + 36);
+  ctx.fillText('TOTAL ITEMS', PADDING_X, y + 34);
   ctx.textAlign = 'right';
-  ctx.fillText(String(totalQty), CANVAS_WIDTH - PADDING_X, y + 36);
+  ctx.fillText(String(totalQty), CANVAS_WIDTH - PADDING_X, y + 34);
 
-  drawDashedRule(ctx, y + 60, 'double');
+  ctx.font = `bold 22px ${MONO_FONT}`;
+  ctx.textAlign = 'left';
+  ctx.fillText('TOTAL', PADDING_X, y + 70);
+  ctx.textAlign = 'right';
+  ctx.fillText(formatPrice(order.totalCents), CANVAS_WIDTH - PADDING_X, y + 70);
+
+  drawDashedRule(ctx, y + 98, 'double');
 
   ctx.textAlign = 'center';
   ctx.font = `15px ${MONO_FONT}`;
-  ctx.fillText('Watch Now Serving to claim', CANVAS_WIDTH / 2, y + 92);
+  ctx.fillText('Watch Now Serving to claim', CANVAS_WIDTH / 2, y + 130);
 
   try {
     return canvas.toDataURL('image/png');

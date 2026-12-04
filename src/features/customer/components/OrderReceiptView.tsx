@@ -1,12 +1,16 @@
 // src/features/customer/components/OrderReceiptView.tsx
+import { formatPrice } from '../../../shared/utils/price';
+
 export interface OrderReceiptViewProps {
   orderCode: string;
+  totalCents?: number;
   onDownload: () => void;
   onNewOrder: () => void;
 }
 
 export function OrderReceiptView({
   orderCode,
+  totalCents,
   onDownload,
   onNewOrder,
 }: OrderReceiptViewProps) {
@@ -39,10 +43,15 @@ export function OrderReceiptView({
           Your receipt has been saved.
         </p>
 
-        <div className="mt-6 rounded-2xl border-2 border-kiosk-border bg-kiosk-bg px-6 py-3">
+        <div className="mt-6 flex flex-col items-center gap-1.5 rounded-2xl border-2 border-kiosk-border bg-kiosk-bg px-6 py-3.5">
           <span className="font-mono text-kiosk-title font-extrabold tracking-wider text-kiosk-text">
             Order #{orderCode}
           </span>
+          {typeof totalCents === 'number' && (
+            <span className="font-display text-kiosk-body font-extrabold tabular-nums text-kiosk-cta">
+              Total: {formatPrice(totalCents)}
+            </span>
+          )}
         </div>
       </div>
 

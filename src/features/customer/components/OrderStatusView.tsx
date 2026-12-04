@@ -1,6 +1,7 @@
 // src/features/customer/components/OrderStatusView.tsx
 import { allowedEvents } from '../../../domain/orderDfa';
 import type { Order, OrderState } from '../../../shared/types/order';
+import { formatPrice } from '../../../shared/utils/price';
 import { getOrderStateLabel } from '../customerOrderService';
 
 export interface OrderStatusViewProps {
@@ -161,13 +162,21 @@ export function OrderStatusView({
                         </p>
                       </div>
                     </div>
-                    <span className="shrink-0 text-kiosk-meta font-semibold text-kiosk-muted">
-                      {line.categoryName}
+                    <span className="shrink-0 font-display text-kiosk-body font-extrabold tabular-nums text-kiosk-cta">
+                      {formatPrice(line.lineTotalCents)}
                     </span>
                   </li>
                 );
               })}
             </ul>
+            <div className="flex items-baseline justify-between rounded-2xl border border-kiosk-border bg-kiosk-bg px-4 py-3">
+              <span className="font-display text-kiosk-body font-extrabold text-kiosk-text">
+                Total
+              </span>
+              <span className="font-display text-xl font-extrabold tabular-nums text-kiosk-cta">
+                {formatPrice(order.totalCents)}
+              </span>
+            </div>
           </section>
         </div>
       </div>

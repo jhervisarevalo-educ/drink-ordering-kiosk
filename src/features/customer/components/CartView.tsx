@@ -1,6 +1,7 @@
 // src/features/customer/components/CartView.tsx
 import { allowedEvents } from '../../../domain/orderDfa';
 import type { Order } from '../../../shared/types/order';
+import { formatPrice } from '../../../shared/utils/price';
 
 export interface CartViewProps {
   order: Order | null;
@@ -117,36 +118,46 @@ export function CartView({
                         <p className="truncate font-display text-kiosk-card font-extrabold text-kiosk-text">
                           {line.itemName}
                         </p>
-                        <p className="text-kiosk-meta font-semibold text-kiosk-muted">
-                          {line.categoryName}
+                        <p className="truncate text-kiosk-meta font-semibold text-kiosk-muted">
+                          {line.categoryName} &middot;{' '}
+                          <span className="tabular-nums">
+                            {formatPrice(line.unitPriceCents)}
+                          </span>{' '}
+                          each
                         </p>
                       </div>
                     </div>
 
-                    {/* Chunky touchscreen stepper */}
-                    <div className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-kiosk-border bg-kiosk-surface p-1.5">
-                      <button
-                        type="button"
-                        aria-label={`Decrease ${line.itemName}`}
-                        onClick={() => onSetQuantity(line.menuItemId, line.quantity - 1)}
-                        className="flex h-12 w-12 items-center justify-center rounded-xl border-2 border-kiosk-border bg-kiosk-tile text-2xl font-extrabold text-kiosk-text transition-transform duration-100 active:scale-95 active:bg-kiosk-bg"
-                      >
-                        &minus;
-                      </button>
-                      <span
-                        aria-label={`Quantity for ${line.itemName}`}
-                        className="flex h-12 min-w-[44px] items-center justify-center px-2 font-display text-xl font-extrabold tabular-nums text-kiosk-text"
-                      >
-                        {line.quantity}
+                    <div className="flex shrink-0 items-center gap-3.5">
+                      <span className="min-w-[84px] text-right font-display text-kiosk-card font-extrabold tabular-nums text-kiosk-cta">
+                        {formatPrice(line.lineTotalCents)}
                       </span>
-                      <button
-                        type="button"
-                        aria-label={`Increase ${line.itemName}`}
-                        onClick={() => onSetQuantity(line.menuItemId, line.quantity + 1)}
-                        className="flex h-12 w-12 items-center justify-center rounded-xl bg-kiosk-cta text-2xl font-extrabold text-white transition-transform duration-100 active:scale-95 active:bg-kiosk-cta-pressed"
-                      >
-                        +
-                      </button>
+
+                      {/* Chunky touchscreen stepper */}
+                      <div className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-kiosk-border bg-kiosk-surface p-1.5">
+                        <button
+                          type="button"
+                          aria-label={`Decrease ${line.itemName}`}
+                          onClick={() => onSetQuantity(line.menuItemId, line.quantity - 1)}
+                          className="flex h-12 w-12 items-center justify-center rounded-xl border-2 border-kiosk-border bg-kiosk-tile text-2xl font-extrabold text-kiosk-text transition-transform duration-100 active:scale-95 active:bg-kiosk-bg"
+                        >
+                          &minus;
+                        </button>
+                        <span
+                          aria-label={`Quantity for ${line.itemName}`}
+                          className="flex h-12 min-w-[44px] items-center justify-center px-2 font-display text-xl font-extrabold tabular-nums text-kiosk-text"
+                        >
+                          {line.quantity}
+                        </span>
+                        <button
+                          type="button"
+                          aria-label={`Increase ${line.itemName}`}
+                          onClick={() => onSetQuantity(line.menuItemId, line.quantity + 1)}
+                          className="flex h-12 w-12 items-center justify-center rounded-xl bg-kiosk-cta text-2xl font-extrabold text-white transition-transform duration-100 active:scale-95 active:bg-kiosk-cta-pressed"
+                        >
+                          +
+                        </button>
+                      </div>
                     </div>
                   </li>
                 );
@@ -156,25 +167,43 @@ export function CartView({
         </div>
       </div>
 
-      {/* Prominent bottom action bar */}
-      <div className="flex shrink-0 items-center gap-3 border-t-2 border-kiosk-border/70 pt-4">
-        <button
-          type="button"
-          disabled={!canCancel}
-          onClick={() => order && onCancel(order.id)}
-          className="inline-flex min-h-[58px] items-center justify-center rounded-2xl border-2 border-kiosk-border bg-kiosk-tile px-6 font-display text-kiosk-body font-extrabold text-kiosk-text transition-transform duration-100 active:scale-[0.97] active:bg-kiosk-bg disabled:opacity-35"
-        >
-          Cancel Order
-        </button>
+      {/* Order Total strip + Prominent bottom action bar */}
+      <div className="flex shrink-0 flex-col gap-3 border-t-2 border-kiosk-border/70 pt-3.5">
+        {order && order.lines.length > 0 && (
+          <div className="flex items-baseline justify-between rounded-2xl border border-kiosk-border bg-kiosk-bg px-4 py-3">
+            <div className="flex items-baseline gap-2">
+              <span className="font-display text-kiosk-title font-extrabold text-kiosk-text">
+                Total
+              </span>
+              <span className="text-kiosk-meta font-semibold text-kiosk-muted">
+                ({totalQty} {totalQty === 1 ? 'item' : 'items'})
+              </span>
+            </div>
+            <span className="font-display text-2xl font-extrabold tabular-nums text-kiosk-cta">
+              {formatPrice(order.totalCents)}
+            </span>
+          </div>
+        )}
 
-        <button
-          type="button"
-          disabled={!canConfirm}
-          onClick={() => order && onConfirm(order.id)}
-          className="inline-flex min-h-[58px] flex-1 items-center justify-center rounded-2xl bg-kiosk-cta px-6 font-display text-lg font-extrabold text-white shadow-kiosk-cta transition-transform duration-100 active:scale-[0.98] active:bg-kiosk-cta-pressed disabled:opacity-35 disabled:shadow-none"
-        >
-          Confirm Order
-        </button>
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            disabled={!canCancel}
+            onClick={() => order && onCancel(order.id)}
+            className="inline-flex min-h-[58px] items-center justify-center rounded-2xl border-2 border-kiosk-border bg-kiosk-tile px-6 font-display text-kiosk-body font-extrabold text-kiosk-text transition-transform duration-100 active:scale-[0.97] active:bg-kiosk-bg disabled:opacity-35"
+          >
+            Cancel Order
+          </button>
+
+          <button
+            type="button"
+            disabled={!canConfirm}
+            onClick={() => order && onConfirm(order.id)}
+            className="inline-flex min-h-[58px] flex-1 items-center justify-center rounded-2xl bg-kiosk-cta px-6 font-display text-lg font-extrabold text-white shadow-kiosk-cta transition-transform duration-100 active:scale-[0.98] active:bg-kiosk-cta-pressed disabled:opacity-35 disabled:shadow-none"
+          >
+            Confirm Order
+          </button>
+        </div>
       </div>
     </div>
   );

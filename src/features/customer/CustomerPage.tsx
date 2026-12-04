@@ -256,6 +256,7 @@ export function CustomerPage() {
                   <div className="shrink-0">
                     <CartBar
                       totalItems={totalCartItems}
+                      totalCents={draftOrder?.totalCents ?? 0}
                       onOpenCart={() => {
                         clearNotice();
                         setCenterView('cart');
@@ -299,6 +300,7 @@ export function CustomerPage() {
             {centerView === 'receipt' && receiptState && (
               <OrderReceiptView
                 orderCode={receiptState.order.code}
+                totalCents={receiptState.order.totalCents}
                 onDownload={() => {
                   downloadOrderReceipt(receiptState.order, receiptState.url);
                 }}

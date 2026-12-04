@@ -1,5 +1,6 @@
 // src/features/customer/components/MenuGrid.tsx
 import type { MenuItem } from '../../../shared/types/menu';
+import { formatPrice } from '../../../shared/utils/price';
 
 export interface MenuGridProps {
   items: MenuItem[];
@@ -68,10 +69,13 @@ export function MenuGrid({
               )}
             </div>
 
-            {/* Uniform bold arm's-length title footer */}
-            <div className="flex min-h-[52px] w-full items-center justify-center border-t border-kiosk-border/50 bg-kiosk-surface px-2.5 py-2">
+            {/* Uniform bold arm's-length title + price footer */}
+            <div className="flex min-h-[64px] w-full flex-col items-center justify-center gap-0.5 border-t border-kiosk-border/50 bg-kiosk-surface px-2.5 py-2">
               <span className="font-display text-kiosk-card font-extrabold leading-tight text-kiosk-text">
                 {item.name}
+              </span>
+              <span className="font-display text-kiosk-body font-extrabold tabular-nums text-kiosk-cta">
+                {formatPrice(item.priceCents)}
               </span>
             </div>
           </button>

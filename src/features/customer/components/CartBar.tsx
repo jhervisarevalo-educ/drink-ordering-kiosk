@@ -1,12 +1,16 @@
 // src/features/customer/components/CartBar.tsx
+import { formatPrice } from '../../../shared/utils/price';
+
 export interface CartBarProps {
   totalItems: number;
+  totalCents?: number;
   label?: string;
   onOpenCart: () => void;
 }
 
 export function CartBar({
   totalItems,
+  totalCents,
   label = 'View your orders',
   onOpenCart,
 }: CartBarProps) {
@@ -40,6 +44,11 @@ export function CartBar({
           </svg>
         </span>
         <span className="text-base font-semibold tracking-tight">{label}</span>
+        {totalItems > 0 && typeof totalCents === 'number' && (
+          <span className="rounded-full bg-white/20 px-3 py-1 font-display text-sm font-extrabold tabular-nums text-white">
+            {formatPrice(totalCents)}
+          </span>
+        )}
       </button>
 
       {totalItems > 0 && (
