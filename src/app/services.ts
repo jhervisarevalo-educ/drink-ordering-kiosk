@@ -19,6 +19,10 @@ import {
   createBrowserActiveOrderStore,
   createCustomerOrderService,
 } from '../features/customer/customerOrderService';
+import {
+  createKitchenDemoService,
+  type KitchenDemoService,
+} from '../features/kitchen/kitchenDemoService';
 import { createKitchenService } from '../features/kitchen/kitchenService';
 import type { MenuRepository } from '../shared/contracts/repositories';
 import type {
@@ -34,6 +38,7 @@ export interface AppServices {
   orderWorkflow: OrderWorkflow;
   customerOrderService: CustomerOrderService;
   kitchenService: KitchenService;
+  kitchenDemoService: KitchenDemoService;
   authService: AuthService;
 }
 
@@ -91,12 +96,20 @@ export function createRealServices(
   const staffRepo = createStaffRepository(db);
   const authService = createAuthService({ staffRepo, clock });
   const kitchenService = createKitchenService({ orderRepo, orderWorkflow });
+  const kitchenDemoService = createKitchenDemoService({
+    db,
+    menuRepo,
+    orderRepo,
+    orderWorkflow,
+    authService,
+  });
 
   return {
     menuRepo,
     orderWorkflow,
     customerOrderService,
     kitchenService,
+    kitchenDemoService,
     authService,
   };
 }
@@ -122,12 +135,21 @@ export function createMockServices(clock: Clock = systemClock): AppServices {
 
   const authService = createMockAuthService({ clock });
   const kitchenService = createKitchenService({ orderRepo, orderWorkflow });
+  const kitchenDemoService = createKitchenDemoService({
+    db: mockDb,
+    menuRepo,
+    orderRepo,
+    orderWorkflow,
+    authService,
+    clearStorageFn: async () => {},
+  });
 
   return {
     menuRepo,
     orderWorkflow,
     customerOrderService,
     kitchenService,
+    kitchenDemoService,
     authService,
   };
 }
