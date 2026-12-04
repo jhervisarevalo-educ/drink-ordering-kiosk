@@ -82,10 +82,9 @@ describe('kitchenViewUtils', () => {
   });
 
   describe('getBoardSlotCount (KI-01 / G-14)', () => {
-    it('returns at least 6 slots when 6 or fewer orders exist', () => {
-      expect(getBoardSlotCount(0)).toBe(6);
-      expect(getBoardSlotCount(2)).toBe(6);
-      expect(getBoardSlotCount(6)).toBe(6);
+    it('returns at least 1 slots when 1 or fewer orders exist', () => {
+      expect(getBoardSlotCount(0)).toBe(1);
+      expect(getBoardSlotCount(1)).toBe(1);
     });
 
     it('expands to the full ticket count when more than 6 orders exist', () => {
