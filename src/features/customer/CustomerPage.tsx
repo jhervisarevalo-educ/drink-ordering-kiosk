@@ -256,7 +256,6 @@ export function CustomerPage() {
                   <div className="shrink-0">
                     <CartBar
                       totalItems={totalCartItems}
-                      totalCents={draftOrder?.totalCents ?? 0}
                       onOpenCart={() => {
                         clearNotice();
                         setCenterView('cart');
