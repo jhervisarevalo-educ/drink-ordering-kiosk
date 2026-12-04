@@ -4,6 +4,7 @@ import { openDatabase, closeDatabase } from '../sqlite';
 import { StorageError } from '../errors';
 import type { Db } from '../database';
 import { migrate, type Migration } from './index';
+import { migration001 } from './001_init';
 import { seedMenuIfEmpty } from '../seed/menuSeed';
 
 const NOW = '2026-11-25T00:00:00.000Z'; // created_at
@@ -65,7 +66,7 @@ function insertLine(
 }
 
 describe('migration 001: schema', () => {
-  it('fresh database ends up with 5 tables, the idx_one_status_per_order index, and user_version 1', () => {
+  it('fresh database ends up with 5 tables, the idx_one_status_per_order index, and user_version 2', () => {
     migrate(db);
 
     const tables = db.
@@ -82,7 +83,7 @@ describe('migration 001: schema', () => {
       "SELECT name FROM sqlite_master WHERE type = 'index' AND name = 'idx_one_status_per_order';"
     );
     expect(indexes).toHaveLength(1);
-    expect(db.getUserVersion()).toBe(1);
+    expect(db.getUserVersion()).toBe(2);
   });
 
   it('enforces foreign keys', () => {
@@ -137,7 +138,7 @@ describe('migrate(): idempotency and failure handling', () => {
   it('running migrate() twice is idempotent', () => {
     migrate(db);
     expect(() => migrate(db)).not.toThrow();
-    expect(db.getUserVersion()).toBe(1);
+    expect(db.getUserVersion()).toBe(2);
   });
 
   it('a migration that throws leaves user_version at 0 and no partial tables', () => {
@@ -219,5 +220,99 @@ describe('seedMenuIfEmpty(): idempotency (DB-09)', () => {
     const itemCount2 = db.one<{ count: number }>('SELECT COUNT(*) AS count FROM menu_items;')?.count;
     expect(catCount2).toBe(7);
     expect(itemCount2).toBe(40);
+  });
+});
+
+describe('migration 002: prices and v1 -> v2 upgrade backfill', () => {
+  it('rejects negative menu_items.price_cents and negative order_items.unit_price_cents via CHECK constraints', () => {
+    migrate(db);
+
+    const categoryId = db.run(
+      'INSERT INTO menu_categories (name, image_path, sort_order) VALUES (?, ?, ?)',
+      ['Test Category', null, 0],
+    ).lastInsertedId;
+
+    expectConstraintError(() =>
+      db.run(
+        'INSERT INTO menu_items (category_id, name, image_path, sort_order, price_cents) VALUES (?, ?, ?, ?, ?)',
+        [categoryId, 'Negative Item', null, 0, -1],
+      ),
+    );
+
+    const itemId = db.run(
+      'INSERT INTO menu_items (category_id, name, image_path, sort_order, price_cents) VALUES (?, ?, ?, ?, ?)',
+      [categoryId, 'Valid Item', null, 0, 9900],
+    ).lastInsertedId;
+    const orderId = insertOrder('P00001');
+
+    expectConstraintError(() =>
+      db.run(
+        'INSERT INTO order_items (order_id, menu_item_id, quantity, prepared_qty, unit_price_cents) VALUES (?, ?, ?, ?, ?)',
+        [orderId, itemId, 1, 0, -50],
+      ),
+    );
+  });
+
+  it('seeds all 40 Fruitas menu items with exact category base prices', () => {
+    migrate(db);
+    seedMenuIfEmpty(db);
+
+    const rows = db.all<{ category_name: string; price_cents: number }>(
+      `SELECT mc.name AS category_name, mi.price_cents
+       FROM menu_items mi
+       JOIN menu_categories mc ON mc.id = mi.category_id;`,
+    );
+    expect(rows).toHaveLength(40);
+
+    const expectedByCategory: Record<string, number> = {
+      'One-Fruit Shakes': 9900,
+      'Two-Fruit Shakes': 9900,
+      'Seasonal Fruit Specials': 9900,
+      'Four Seasons': 9900,
+      'Dessert Shakes': 11900,
+      'Coco Specials': 9500,
+      'Fresh Fruit Juices': 8500,
+    };
+
+    for (const row of rows) {
+      expect(row.price_cents).toBe(expectedByCategory[row.category_name]);
+    }
+  });
+
+  it('upgrades a v1 database with existing menu and order_items rows and backfills missing prices', () => {
+    // 1. Start at v1 only
+    migrate(db, [migration001]);
+    expect(db.getUserVersion()).toBe(1);
+
+    const catId = db.run(
+      'INSERT INTO menu_categories (name, image_path, sort_order) VALUES (?, ?, ?)',
+      ['Dessert Shakes', null, 0],
+    ).lastInsertedId;
+    const itemId = db.run(
+      'INSERT INTO menu_items (category_id, name, image_path, sort_order) VALUES (?, ?, ?, ?)',
+      [catId, 'Mango Graham', null, 0],
+    ).lastInsertedId;
+    const orderId = insertOrder('V10001', 'PREPARING');
+    insertLine(orderId, itemId, 2, 0);
+
+    // 2. Run full migrate (applies 002) + seedMenuIfEmpty (runs backfill)
+    migrate(db);
+    expect(db.getUserVersion()).toBe(2);
+    seedMenuIfEmpty(db);
+
+    const itemRow = db.one<{ price_cents: number; image_path: string | null }>(
+      'SELECT price_cents, image_path FROM menu_items WHERE id = ?;',
+      [itemId],
+    );
+    expect(itemRow).toEqual({
+      price_cents: 11900,
+      image_path: '/images/menu/dessert-mango-graham.jpg',
+    });
+
+    const lineRow = db.one<{ unit_price_cents: number }>(
+      'SELECT unit_price_cents FROM order_items WHERE order_id = ? AND menu_item_id = ?;',
+      [orderId, itemId],
+    );
+    expect(lineRow?.unit_price_cents).toBe(11900);
   });
 });

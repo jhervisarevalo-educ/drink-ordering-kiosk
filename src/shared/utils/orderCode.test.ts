@@ -14,6 +14,7 @@ function makeOrder(code: string): Order {
     code,
     status: 'ORDERING',
     lines: [],
+    totalCents: 0,
     createdAt: '2026-12-03T10:00:00.000Z',
     confirmedAt: null,
     readyAt: null,

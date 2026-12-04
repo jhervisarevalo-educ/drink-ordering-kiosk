@@ -107,7 +107,28 @@ describe.each(BACKENDS)('Repository contract parity — $name', ({ setup }) => {
 
       const first = menuRepo.getItem(items[0].id);
       expect(first).toEqual(items[0]);
+      expect(first?.priceCents).toBe(9900);
       expect(menuRepo.getItem(999_999)).toBeNull();
+    });
+
+    it('returns exact Fruitas base prices across all 7 categories', () => {
+      const expectedByCategory: Record<string, number> = {
+        'One-Fruit Shakes': 9900,
+        'Two-Fruit Shakes': 9900,
+        'Seasonal Fruit Specials': 9900,
+        'Four Seasons': 9900,
+        'Dessert Shakes': 11900,
+        'Coco Specials': 9500,
+        'Fresh Fruit Juices': 8500,
+      };
+
+      for (const category of menuRepo.listCategories()) {
+        const items = menuRepo.listItems(category.id);
+        expect(items.length).toBeGreaterThan(0);
+        for (const item of items) {
+          expect(item.priceCents).toBe(expectedByCategory[category.name]);
+        }
+      }
     });
   });
 
@@ -120,6 +141,7 @@ describe.each(BACKENDS)('Repository contract parity — $name', ({ setup }) => {
       expect(draft.code).toBe('J34902');
       expect(draft.status).toBe('ORDERING');
       expect(draft.lines).toEqual([]);
+      expect(draft.totalCents).toBe(0);
       expect(draft.createdAt).toBe(CREATED_AT);
 
       expect(orderRepo.codeExists('J34902')).toBe(true);
@@ -151,13 +173,14 @@ describe.each(BACKENDS)('Repository contract parity — $name', ({ setup }) => {
       expect(isUniqueViolation(dupCodeErr)).toBe(true);
     });
 
-    it('adds, updates, and deletes order lines with hydrated item and category names', () => {
-      const [shakes] = menuRepo.listCategories();
-      const [mango, buko] = menuRepo.listItems(shakes.id);
+    it('adds, updates, and deletes order lines with hydrated item, category, and pricing totals', () => {
+      const categories = menuRepo.listCategories();
+      const [mango] = menuRepo.listItems(categories[0].id); // One-Fruit Shakes: 9900
+      const [mangoGraham] = menuRepo.listItems(categories[4].id); // Dessert Shakes: 11900
       const draft = orderRepo.createDraft('A11111');
 
       orderRepo.setLineQuantity(draft.id, mango.id, 2);
-      orderRepo.setLineQuantity(draft.id, buko.id, 1);
+      orderRepo.setLineQuantity(draft.id, mangoGraham.id, 1);
 
       let loaded = orderRepo.findById(draft.id);
       expect(loaded?.lines).toHaveLength(2);
@@ -167,18 +190,34 @@ describe.each(BACKENDS)('Repository contract parity — $name', ({ setup }) => {
         categoryName: 'One-Fruit Shakes',
         quantity: 2,
         preparedQty: 0,
+        unitPriceCents: 9900,
+        lineTotalCents: 19800,
       });
+      expect(loaded?.lines[1]).toMatchObject({
+        menuItemId: mangoGraham.id,
+        itemName: 'Mango Graham',
+        categoryName: 'Dessert Shakes',
+        quantity: 1,
+        preparedQty: 0,
+        unitPriceCents: 11900,
+        lineTotalCents: 11900,
+      });
+      expect(loaded?.totalCents).toBe(31700);
 
       // Update quantity
       orderRepo.setLineQuantity(draft.id, mango.id, 4);
       loaded = orderRepo.findById(draft.id);
-      expect(loaded?.lines.find((l) => l.menuItemId === mango.id)?.quantity).toBe(4);
+      const mangoLine = loaded?.lines.find((l) => l.menuItemId === mango.id);
+      expect(mangoLine?.quantity).toBe(4);
+      expect(mangoLine?.lineTotalCents).toBe(39600);
+      expect(loaded?.totalCents).toBe(51500);
 
-      // Setting quantity to 0 removes the line
+      // Setting quantity to 0 removes the line and updates order total
       orderRepo.setLineQuantity(draft.id, mango.id, 0);
       loaded = orderRepo.findById(draft.id);
       expect(loaded?.lines).toHaveLength(1);
-      expect(loaded?.lines[0].menuItemId).toBe(buko.id);
+      expect(loaded?.lines[0].menuItemId).toBe(mangoGraham.id);
+      expect(loaded?.totalCents).toBe(11900);
     });
 
     it('lists codesByStatus in chronological order and updates status timestamps', () => {
@@ -199,5 +238,42 @@ describe.each(BACKENDS)('Repository contract parity — $name', ({ setup }) => {
       expect(readyOrder?.confirmedAt).toBe(CONFIRMED_AT_1);
       expect(readyOrder?.readyAt).toBe(READY_AT);
     });
+  });
+});
+
+describe('SQLite price snapshot immutability', () => {
+  afterEach(() => {
+    closeDatabase();
+  });
+
+  it('preserves snapshotted unit_price_cents on existing order lines when menu_items.price_cents changes', async () => {
+    const { db } = await openDatabase('memory');
+    migrate(db);
+    seedMenuIfEmpty(db);
+
+    const menuRepo = createMenuRepository(db);
+    const orderRepo = createOrderRepository(
+      createCustomerOrderQueries(db, createFixedClock(CREATED_AT)),
+    );
+
+    const [shakes] = menuRepo.listCategories();
+    const [mango] = menuRepo.listItems(shakes.id);
+    const draft = orderRepo.createDraft('S10001');
+    orderRepo.setLineQuantity(draft.id, mango.id, 2);
+
+    // Change the catalog price in menu_items afterwards
+    db.run('UPDATE menu_items SET price_cents = ? WHERE id = ?;', [14900, mango.id]);
+    expect(menuRepo.getItem(mango.id)?.priceCents).toBe(14900);
+
+    // Existing order line must retain its snapshotted price (9900), even after quantity update
+    const beforeQtyChange = orderRepo.findById(draft.id);
+    expect(beforeQtyChange?.lines[0].unitPriceCents).toBe(9900);
+    expect(beforeQtyChange?.totalCents).toBe(19800);
+
+    orderRepo.setLineQuantity(draft.id, mango.id, 3);
+    const afterQtyChange = orderRepo.findById(draft.id);
+    expect(afterQtyChange?.lines[0].unitPriceCents).toBe(9900);
+    expect(afterQtyChange?.lines[0].lineTotalCents).toBe(29700);
+    expect(afterQtyChange?.totalCents).toBe(29700);
   });
 });

@@ -15,6 +15,7 @@ interface MenuItemRow {
   category_id: number;
   name: string;
   image_path: string | null;
+  price_cents: number;
 }
 
 function mapCategory(row: MenuCategoryRow): MenuCategory {
@@ -32,6 +33,7 @@ function mapItem(row: MenuItemRow): MenuItem {
     categoryId: row.category_id,
     name: row.name,
     imagePath: row.image_path,
+    priceCents: row.price_cents,
   };
 }
 
@@ -46,7 +48,7 @@ export function createMenuRepository(db: Db): MenuRepository {
 
     listItems(categoryId: number): MenuItem[] {
       const rows = db.all<MenuItemRow>(
-        'SELECT id, category_id, name, image_path FROM menu_items WHERE category_id = ? ORDER BY sort_order ASC, id ASC;',
+        'SELECT id, category_id, name, image_path, price_cents FROM menu_items WHERE category_id = ? ORDER BY sort_order ASC, id ASC;',
         [categoryId],
       );
       return rows.map(mapItem);
@@ -54,7 +56,7 @@ export function createMenuRepository(db: Db): MenuRepository {
 
     getItem(id: number): MenuItem | null {
       const row = db.one<MenuItemRow>(
-        'SELECT id, category_id, name, image_path FROM menu_items WHERE id = ?;',
+        'SELECT id, category_id, name, image_path, price_cents FROM menu_items WHERE id = ?;',
         [id],
       );
       return row ? mapItem(row) : null;

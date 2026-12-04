@@ -73,7 +73,7 @@ describe('KitchenOrderQueries (SQLite)', () => {
     const allPreparing = kitchenQueries.listByStatus('PREPARING');
     expect(allPreparing.map((o) => o.code)).toEqual(['K00001', 'K00002', 'K00003']);
 
-    // Hydrated lines include real menu item + category names
+    // Hydrated lines include real menu item + category names and snapshotted prices
     expect(allPreparing[0].lines).toEqual([
       expect.objectContaining({
         menuItemId: shakes[1].id,
@@ -81,6 +81,8 @@ describe('KitchenOrderQueries (SQLite)', () => {
         categoryName: categories[0].name,
         quantity: 1,
         preparedQty: 0,
+        unitPriceCents: shakes[1].priceCents,
+        lineTotalCents: shakes[1].priceCents * 1,
       }),
       expect.objectContaining({
         menuItemId: juices[0].id,
@@ -88,8 +90,11 @@ describe('KitchenOrderQueries (SQLite)', () => {
         categoryName: categories[3].name,
         quantity: 3,
         preparedQty: 0,
+        unitPriceCents: juices[0].priceCents,
+        lineTotalCents: juices[0].priceCents * 3,
       }),
     ]);
+    expect(allPreparing[0].totalCents).toBe(shakes[1].priceCents * 1 + juices[0].priceCents * 3);
 
     // Respects limit
     expect(kitchenQueries.listByStatus('PREPARING', { limit: 2 }).map((o) => o.code)).toEqual([

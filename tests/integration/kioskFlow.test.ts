@@ -161,7 +161,9 @@ describe('System Integration Tests (I2: IT-01 .. IT-06)', () => {
 
     const orderId = add2.value.id;
     const orderCode = add2.value.code;
+    const expectedTotalCents = mango.priceCents * 2 + mangoMelon.priceCents * 1;
     expect(add2.value.status).toBe('ORDERING');
+    expect(add2.value.totalCents).toBe(expectedTotalCents);
     expect(kitchenService.listTickets(6)).toHaveLength(0);
 
     // 2. Customer confirms order (ORDERING -> PREPARING)
@@ -171,6 +173,7 @@ describe('System Integration Tests (I2: IT-01 .. IT-06)', () => {
     if (!confirmed.ok) return;
     expect(confirmed.value.status).toBe('PREPARING');
     expect(confirmed.value.confirmedAt).toBe('2026-12-04T09:02:00.000Z');
+    expect(confirmed.value.totalCents).toBe(expectedTotalCents);
 
     // Customer status board & Kitchen board both reflect PREPARING
     expect(customerOrderService.getStatusBoard()).toEqual({
@@ -180,6 +183,7 @@ describe('System Integration Tests (I2: IT-01 .. IT-06)', () => {
     const tickets = kitchenService.listTickets(6);
     expect(tickets).toHaveLength(1);
     expect(tickets[0].code).toBe(orderCode);
+    expect(tickets[0].totalCents).toBe(expectedTotalCents);
     expect(kitchenService.getProductTotals()).toEqual(
       expect.arrayContaining([
         { categoryName: shakesCat.name, itemName: mango.name, totalQuantity: 2 },
@@ -235,6 +239,7 @@ describe('System Integration Tests (I2: IT-01 .. IT-06)', () => {
     // Final order record persists in SQLite
     const stored = orderRepo.findById(orderId);
     expect(stored?.status).toBe('PICKED_UP');
+    expect(stored?.totalCents).toBe(expectedTotalCents);
     expect(stored?.confirmedAt).toBe('2026-12-04T09:02:00.000Z');
     expect(stored?.readyAt).toBe('2026-12-04T09:07:00.000Z');
     expect(stored?.pickedUpAt).toBe('2026-12-04T09:09:00.000Z');

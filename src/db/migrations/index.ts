@@ -1,6 +1,7 @@
 // src/db/migrations/index.ts
 import type { Db } from '../database';
 import { migration001 } from './001_init';
+import { migration002 } from './002_add_prices';
 
 export interface Migration {
   version: number;  // PRAGMA user_version 1, 2, 3...
@@ -10,6 +11,7 @@ export interface Migration {
 // all migrations in order
 export const MIGRATIONS: Migration[] = [
   migration001,
+  migration002,
 ];
 
 

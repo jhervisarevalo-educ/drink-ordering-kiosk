@@ -10,13 +10,17 @@ import {
 } from './kitchenViewUtils';
 
 function makeLine(overrides: Partial<OrderLine> = {}): OrderLine {
+  const quantity = overrides.quantity ?? 2;
+  const unitPriceCents = overrides.unitPriceCents ?? 9900;
   return {
     id: 1,
     menuItemId: 1,
     itemName: 'Mango',
     categoryName: 'Shakes',
-    quantity: 2,
+    quantity,
     preparedQty: 0,
+    unitPriceCents,
+    lineTotalCents: overrides.lineTotalCents ?? unitPriceCents * quantity,
     ...overrides,
   };
 }
@@ -27,6 +31,7 @@ function makeOrder(id: number, lines: OrderLine[] = [makeLine()]): Order {
     code: `K0000${id}`,
     status: 'PREPARING',
     lines,
+    totalCents: lines.reduce((sum, l) => sum + l.lineTotalCents, 0),
     createdAt: '2026-12-04T08:00:00.000Z',
     confirmedAt: '2026-12-04T08:01:00.000Z',
     readyAt: null,

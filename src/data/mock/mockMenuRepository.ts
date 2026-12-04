@@ -23,6 +23,7 @@ export function createMockMenuRepository(): MenuRepository {
         categoryId,
         name: item.name,
         imagePath: item.imagePath,
+        priceCents: item.priceCents,
       });
     });
   });

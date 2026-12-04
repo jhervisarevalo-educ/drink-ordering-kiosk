@@ -3,12 +3,14 @@ export type OrderState = 'ORDERING' | 'PREPARING' | 'READY' | 'PICKED_UP' | 'CAN
 export type OrderEvent = 'confirm' | 'approve' | 'collect' | 'cancel';
 
 export interface OrderLine {
-  id:           number;
-  menuItemId:   number;
-  itemName:     string;
-  categoryName: string;
-  quantity:     number;
-  preparedQty:  number;
+  id:             number;
+  menuItemId:     number;
+  itemName:       string;
+  categoryName:   string;
+  quantity:       number;
+  preparedQty:    number;
+  unitPriceCents: number;
+  lineTotalCents: number;
 }
 
 export interface Order {
@@ -16,6 +18,7 @@ export interface Order {
   code:        string;
   status:      OrderState;
   lines:       OrderLine[];
+  totalCents:  number;
   createdAt:   string;
   confirmedAt: string | null;
   readyAt:     string | null;

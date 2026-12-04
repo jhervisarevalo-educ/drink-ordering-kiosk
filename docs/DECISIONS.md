@@ -32,3 +32,10 @@
 - Kept the OWASP recommended minimum of `600_000` iterations (`DEFAULT_KDF_ITERATIONS` in `src/auth/passwordHasher.ts`).
 - Benchmarked via `src/auth/passwordHasher.test.ts` on Linux (Node 24 Web Crypto): **86 ms** per hash — well within interactive login UX limits, so no reduction is needed.
 - Iteration count is stored per user in `staff_users.kdf_iterations` so future adjustments remain backward-compatible.
+
+## D6: Menu Pricing & Order Totals (Migration 002, Supersedes G-05 / A-01)
+- Added append-only migration `src/db/migrations/002_add_prices.ts` (`PRAGMA user_version = 2`), adding `menu_items.price_cents` and `order_items.unit_price_cents` (`INTEGER NOT NULL DEFAULT 0 CHECK (... >= 0)`).
+- Prices are stored and exchanged in **integer centavos (PHP)** (e.g., `9900` = `₱99.00`) with shared helpers (`formatPrice`, `calculateLineTotalCents`, `calculateOrderTotalCents`) in `src/shared/utils/price.ts`.
+- Uses a single base-size price per Fruitas menu item (keeping the no-customization MVP scope): Shakes & Four Seasons `₱99.00` (Medium), Dessert Shakes `₱119.00` (Large), Coco Specials `₱95.00` (500ml), Fresh Fruit Juices `₱85.00` (500ml).
+- `order_items.unit_price_cents` is snapshotted from `menu_items.price_cents` on insert so existing orders preserve historical prices; `OrderLine.lineTotalCents` and `Order.totalCents` are computed on read.
+- `seedMenuIfEmpty` automatically backfills missing `price_cents` and v1 `order_items.unit_price_cents` (where `0`) for existing `kvvfs` browser databases.

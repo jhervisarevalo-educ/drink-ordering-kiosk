@@ -9,6 +9,7 @@ export interface MenuCategory {
 export interface MenuItem {
   id:         number;
   categoryId: number;
-  name:       string; 
+  name:       string;
   imagePath:  string | null;
+  priceCents: number;
 }

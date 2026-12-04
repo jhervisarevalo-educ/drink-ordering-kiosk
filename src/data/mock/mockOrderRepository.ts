@@ -3,6 +3,7 @@ import { SQLITE_CONSTRAINT_UNIQUE, StorageError } from '../../db/errors';
 import type { MenuRepository, OrderRepository } from '../../shared/contracts/repositories';
 import type { Order, OrderLine, OrderState, ProductTotal } from '../../shared/types/order';
 import { systemClock, type Clock } from '../../shared/utils/clock';
+import { calculateLineTotalCents, calculateOrderTotalCents } from '../../shared/utils/price';
 
 export interface MockOrderFixture {
   code: string;
@@ -12,7 +13,7 @@ export interface MockOrderFixture {
   readyAt?: string | null;
   pickedUpAt?: string | null;
   cancelledAt?: string | null;
-  items?: Array<{ menuItemId: number; quantity: number; preparedQty?: number }>;
+  items?: Array<{ menuItemId: number; quantity: number; preparedQty?: number; unitPriceCents?: number }>;
 }
 
 export interface MockOrderRepoOptions {
@@ -36,7 +37,11 @@ export function createMockOrderRepository(
   let nextOrderId = 1;
   let nextLineId = 1;
 
-  function resolveItemMeta(menuItemId: number): { itemName: string; categoryName: string } {
+  function resolveItemMeta(menuItemId: number): {
+    itemName: string;
+    categoryName: string;
+    unitPriceCents: number;
+  } {
     const item = menuRepo.getItem(menuItemId);
     if (!item) {
       throw new StorageError('constraint', 787, new Error(`Menu item ${menuItemId} not found.`));
@@ -45,6 +50,7 @@ export function createMockOrderRepository(
     return {
       itemName: item.name,
       categoryName: category?.name ?? 'Unknown',
+      unitPriceCents: item.priceCents,
     };
   }
 
@@ -52,6 +58,7 @@ export function createMockOrderRepository(
     const orderId = nextOrderId++;
     const lines: OrderLine[] = (fixture.items ?? []).map((entry) => {
       const meta = resolveItemMeta(entry.menuItemId);
+      const unitPriceCents = entry.unitPriceCents ?? meta.unitPriceCents;
       return {
         id: nextLineId++,
         menuItemId: entry.menuItemId,
@@ -59,6 +66,8 @@ export function createMockOrderRepository(
         categoryName: meta.categoryName,
         quantity: entry.quantity,
         preparedQty: entry.preparedQty ?? 0,
+        unitPriceCents,
+        lineTotalCents: calculateLineTotalCents(unitPriceCents, entry.quantity),
       };
     });
 
@@ -67,6 +76,7 @@ export function createMockOrderRepository(
       code: fixture.code,
       status: fixture.status,
       lines,
+      totalCents: calculateOrderTotalCents(lines),
       createdAt: fixture.createdAt,
       confirmedAt: fixture.confirmedAt ?? null,
       readyAt: fixture.readyAt ?? null,
@@ -110,6 +120,7 @@ export function createMockOrderRepository(
         code,
         status: 'ORDERING',
         lines: [],
+        totalCents: 0,
         createdAt: clock.nowIso(),
         confirmedAt: null,
         readyAt: null,
@@ -152,6 +163,7 @@ export function createMockOrderRepository(
       if (quantity <= 0) {
         if (existingIdx !== -1) {
           order.lines.splice(existingIdx, 1);
+          order.totalCents = calculateOrderTotalCents(order.lines);
         }
         return;
       }
@@ -160,6 +172,8 @@ export function createMockOrderRepository(
         const line = order.lines[existingIdx];
         line.quantity = quantity;
         line.preparedQty = Math.min(line.preparedQty, quantity);
+        line.lineTotalCents = calculateLineTotalCents(line.unitPriceCents, quantity);
+        order.totalCents = calculateOrderTotalCents(order.lines);
         return;
       }
 
@@ -171,7 +185,10 @@ export function createMockOrderRepository(
         categoryName: meta.categoryName,
         quantity,
         preparedQty: 0,
+        unitPriceCents: meta.unitPriceCents,
+        lineTotalCents: calculateLineTotalCents(meta.unitPriceCents, quantity),
       });
+      order.totalCents = calculateOrderTotalCents(order.lines);
     },
 
     setLinePrepared(lineId: number, preparedQty: number): void {

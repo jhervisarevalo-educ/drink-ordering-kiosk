@@ -1,6 +1,7 @@
 // src/data/kitchenOrderQueries.ts
 import type { Db } from '../db/database';
 import type { Order, OrderLine, OrderState, ProductTotal } from '../shared/types/order';
+import { calculateLineTotalCents, calculateOrderTotalCents } from '../shared/utils/price';
 import type { KitchenOrderQueries } from './index';
 
 // ---------------------------------------------------------------------------
@@ -19,12 +20,13 @@ interface OrderRow {
 }
 
 interface OrderLineRow {
-    id:            number;
-    menu_item_id:  number;
-    item_name:     string;
-    category_name: string;
-    quantity:      number;
-    prepared_qty:  number;
+    id:               number;
+    menu_item_id:     number;
+    item_name:        string;
+    category_name:    string;
+    quantity:         number;
+    prepared_qty:     number;
+    unit_price_cents: number;
 }
 
 interface ProductTotalRow {
@@ -54,7 +56,8 @@ function loadLines(db: Db, orderId: number): OrderLine[] {
             mi.name AS item_name,
             mc.name AS category_name,
             oi.quantity,
-            oi.prepared_qty
+            oi.prepared_qty,
+            oi.unit_price_cents
         FROM order_items oi
         JOIN menu_items      mi ON mi.id = oi.menu_item_id
         JOIN menu_categories mc ON mc.id = mi.category_id
@@ -64,21 +67,25 @@ function loadLines(db: Db, orderId: number): OrderLine[] {
     );
 
     return rows.map((row) => ({
-        id:           row.id,
-        menuItemId:   row.menu_item_id,
-        itemName:     row.item_name,
-        categoryName: row.category_name,
-        quantity:     row.quantity,
-        preparedQty:  row.prepared_qty,
+        id:             row.id,
+        menuItemId:     row.menu_item_id,
+        itemName:       row.item_name,
+        categoryName:   row.category_name,
+        quantity:       row.quantity,
+        preparedQty:    row.prepared_qty,
+        unitPriceCents: row.unit_price_cents,
+        lineTotalCents: calculateLineTotalCents(row.unit_price_cents, row.quantity),
     }));
 }
 
 function mapOrder(db: Db, row: OrderRow): Order {
+    const lines = loadLines(db, row.id);
     return {
         id:          row.id,
         code:        row.order_code,
         status:      row.status,
-        lines:       loadLines(db, row.id),
+        lines,
+        totalCents:  calculateOrderTotalCents(lines),
         createdAt:   row.created_at,
         confirmedAt: row.confirmed_at,
         readyAt:     row.ready_at,

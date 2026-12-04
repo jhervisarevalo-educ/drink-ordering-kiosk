@@ -84,6 +84,9 @@ describe('CU-02 to CU-05 draft creation, cart stepper, and persistence', () => {
       expect(isValidOrderCode(res.value.code)).toBe(true);
       expect(res.value.lines).toHaveLength(1);
       expect(res.value.lines[0].quantity).toBe(1);
+      expect(res.value.lines[0].unitPriceCents).toBe(9900);
+      expect(res.value.lines[0].lineTotalCents).toBe(9900);
+      expect(res.value.totalCents).toBe(9900);
     }
   });
 
@@ -97,6 +100,8 @@ describe('CU-02 to CU-05 draft creation, cart stepper, and persistence', () => {
     if (res.ok) {
       expect(res.value.lines).toHaveLength(1);
       expect(res.value.lines[0].quantity).toBe(2);
+      expect(res.value.lines[0].lineTotalCents).toBe(19800);
+      expect(res.value.totalCents).toBe(19800);
     }
   });
 
@@ -113,12 +118,16 @@ describe('CU-02 to CU-05 draft creation, cart stepper, and persistence', () => {
       0,
     );
     expect(totalQty).toBe(4);
+    if (updated.ok) {
+      expect(updated.value.totalCents).toBe(39600);
+    }
 
     const removed = service.setQuantity(mangoId, 0);
     expect(removed.ok).toBe(true);
     if (removed.ok) {
       expect(removed.value.lines).toHaveLength(1);
       expect(removed.value.lines[0].menuItemId).toBe(bukoId);
+      expect(removed.value.totalCents).toBe(9900);
     }
 
     const neg = service.setQuantity(bukoId, -1);
@@ -151,6 +160,7 @@ describe('CU-02 to CU-05 draft creation, cart stepper, and persistence', () => {
     expect(resumed?.lines).toHaveLength(2);
     expect(resumed?.lines[0].quantity).toBe(2);
     expect(resumed?.lines[1].quantity).toBe(1);
+    expect(resumed?.totalCents).toBe(29700);
   });
 });
 

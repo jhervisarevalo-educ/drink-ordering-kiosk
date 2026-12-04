@@ -3,6 +3,7 @@ import type { Db } from '../db/database';
 import type { OrderRepository } from '../shared/contracts/repositories';
 import type { Order, OrderLine, OrderState } from '../shared/types/order';
 import { systemClock, type Clock } from '../shared/utils/clock';
+import { calculateLineTotalCents, calculateOrderTotalCents } from '../shared/utils/price';
 
 export type CustomerOrderQueries = Pick<
   OrderRepository,
@@ -33,6 +34,7 @@ interface OrderLineRow {
   category_name: string;
   quantity: number;
   prepared_qty: number;
+  unit_price_cents: number;
 }
 
 const TIMESTAMP_COLUMN: Partial<Record<OrderState, string>> = {
@@ -58,7 +60,8 @@ function loadLines(db: Db, orderId: number): OrderLine[] {
        mi.name AS item_name,
        mc.name AS category_name,
        oi.quantity,
-       oi.prepared_qty
+       oi.prepared_qty,
+       oi.unit_price_cents
      FROM order_items oi
      JOIN menu_items mi ON mi.id = oi.menu_item_id
      JOIN menu_categories mc ON mc.id = mi.category_id
@@ -74,15 +77,19 @@ function loadLines(db: Db, orderId: number): OrderLine[] {
     categoryName: row.category_name,
     quantity: row.quantity,
     preparedQty: row.prepared_qty,
+    unitPriceCents: row.unit_price_cents,
+    lineTotalCents: calculateLineTotalCents(row.unit_price_cents, row.quantity),
   }));
 }
 
 function mapOrder(db: Db, row: OrderRow): Order {
+  const lines = loadLines(db, row.id);
   return {
     id: row.id,
     code: row.order_code,
     status: row.status,
-    lines: loadLines(db, row.id),
+    lines,
+    totalCents: calculateOrderTotalCents(lines),
     createdAt: row.created_at,
     confirmedAt: row.confirmed_at,
     readyAt: row.ready_at,
@@ -149,12 +156,18 @@ export function createCustomerOrderQueries(
       }
 
       db.run(
-        `INSERT INTO order_items (order_id, menu_item_id, quantity, prepared_qty)
-         VALUES (?, ?, ?, 0)
+        `INSERT INTO order_items (order_id, menu_item_id, quantity, prepared_qty, unit_price_cents)
+         VALUES (
+           ?,
+           ?,
+           ?,
+           0,
+           COALESCE((SELECT price_cents FROM menu_items WHERE id = ?), 0)
+         )
          ON CONFLICT(order_id, menu_item_id) DO UPDATE SET
            quantity = excluded.quantity,
            prepared_qty = MIN(order_items.prepared_qty, excluded.quantity);`,
-        [orderId, menuItemId, quantity],
+        [orderId, menuItemId, quantity, menuItemId],
       );
     },
 
