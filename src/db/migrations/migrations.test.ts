@@ -315,4 +315,94 @@ describe('migration 002: prices and v1 -> v2 upgrade backfill', () => {
     );
     expect(lineRow?.unit_price_cents).toBe(11900);
   });
+
+  it('auto-upgrades a legacy 4-category v1 database (no orders) to the 7 Fruitas categories with images and prices', () => {
+    migrate(db, [migration001]);
+
+    const legacySeed = [
+      { name: 'Shakes', items: ['Mango', 'Buko'] },
+      { name: 'Season Fruit Specials', items: ['Avocado'] },
+      { name: 'Fresh Fruit Desserts', items: ['Buko Fruit Salad'] },
+      { name: 'Ready-To-Drink Juices', items: ['Calamansi'] },
+    ];
+    legacySeed.forEach((cat, idx) => {
+      const catId = db.run(
+        'INSERT INTO menu_categories (name, image_path, sort_order) VALUES (?, ?, ?);',
+        [cat.name, null, idx],
+      ).lastInsertedId;
+      cat.items.forEach((itemName, itemIdx) => {
+        db.run(
+          'INSERT INTO menu_items (category_id, name, image_path, sort_order) VALUES (?, ?, ?, ?);',
+          [catId, itemName, null, itemIdx],
+        );
+      });
+    });
+
+    migrate(db);
+    seedMenuIfEmpty(db);
+
+    const categories = db.all<{ name: string; image_path: string | null }>(
+      'SELECT name, image_path FROM menu_categories ORDER BY sort_order ASC;',
+    );
+    expect(categories).toHaveLength(7);
+    expect(categories.every((c) => c.image_path?.startsWith('/images/menu/'))).toBe(true);
+    expect(categories.map((c) => c.name)).not.toContain('Shakes');
+    expect(categories.map((c) => c.name)).not.toContain('Fresh Fruit Desserts');
+
+    const items = db.all<{ name: string; image_path: string | null; price_cents: number }>(
+      'SELECT name, image_path, price_cents FROM menu_items;',
+    );
+    expect(items).toHaveLength(40);
+    expect(items.every((i) => i.image_path?.startsWith('/images/menu/') && i.price_cents > 0)).toBe(true);
+  });
+
+  it('preserves FK integrity when upgrading a legacy database that has an order referencing a legacy item', () => {
+    migrate(db, [migration001]);
+
+    const legacyDessertCatId = db.run(
+      'INSERT INTO menu_categories (name, image_path, sort_order) VALUES (?, ?, ?);',
+      ['Fresh Fruit Desserts', null, 0],
+    ).lastInsertedId;
+    const referencedItemId = db.run(
+      'INSERT INTO menu_items (category_id, name, image_path, sort_order) VALUES (?, ?, ?, ?);',
+      [legacyDessertCatId, 'El Presidente', null, 0],
+    ).lastInsertedId;
+    db.run(
+      'INSERT INTO menu_items (category_id, name, image_path, sort_order) VALUES (?, ?, ?, ?);',
+      [legacyDessertCatId, 'Buko Fruit Salad', null, 1],
+    );
+    const unusedLegacyCatId = db.run(
+      'INSERT INTO menu_categories (name, image_path, sort_order) VALUES (?, ?, ?);',
+      ['Shakes', null, 1],
+    ).lastInsertedId;
+    db.run(
+      'INSERT INTO menu_items (category_id, name, image_path, sort_order) VALUES (?, ?, ?, ?);',
+      [unusedLegacyCatId, 'Mango', null, 0],
+    );
+
+    const orderId = insertOrder('LEG001', 'PREPARING');
+    insertLine(orderId, referencedItemId, 1, 0);
+
+    migrate(db);
+    expect(() => seedMenuIfEmpty(db)).not.toThrow();
+
+    // All 7 Fruitas categories and 40 priced items are present
+    const fruitasItems = db.all<{ id: number }>(
+      "SELECT id FROM menu_items WHERE image_path LIKE '/images/menu/%' AND price_cents > 0;",
+    );
+    expect(fruitasItems).toHaveLength(40);
+
+    // Unused legacy category & item removed, referenced item preserved without breaking FK
+    const remainingLegacyCats = db
+      .all<{ name: string }>(
+        "SELECT name FROM menu_categories WHERE name IN ('Shakes', 'Fresh Fruit Desserts');",
+      )
+      .map((r) => r.name);
+    expect(remainingLegacyCats).toEqual(['Fresh Fruit Desserts']);
+
+    const remainingLegacyItems = db
+      .all<{ name: string }>('SELECT name FROM menu_items WHERE category_id = ?;', [legacyDessertCatId])
+      .map((r) => r.name);
+    expect(remainingLegacyItems).toEqual(['El Presidente']);
+  });
 });

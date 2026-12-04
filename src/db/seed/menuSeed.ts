@@ -100,32 +100,71 @@ export const SEED_MENU: SeedCategory[] = [
   },
 ];
 
-function backfillMissingSeedData(db: Db): void {
-  SEED_MENU.forEach((category) => {
-    if (category.imagePath) {
-      db.run(
-        "UPDATE menu_categories SET image_path = ? WHERE name = ? AND image_path IS NULL;",
-        [category.imagePath, category.name],
-      );
-    }
+const LEGACY_CATEGORY_NAMES = [
+  'Shakes',
+  'Season Fruit Specials',
+  'Fresh Fruit Desserts',
+  'Ready-To-Drink Juices',
+] as const;
+
+function ensureSeedMenuPresent(db: Db): void {
+  SEED_MENU.forEach((category, categoryIdx) => {
+    db.run(
+      'INSERT OR IGNORE INTO menu_categories (name, image_path, sort_order) VALUES (?, ?, ?);',
+      [category.name, category.imagePath, categoryIdx],
+    );
 
     const catRow = db.one<{ id: number }>(
-      "SELECT id FROM menu_categories WHERE name = ?;",
+      'SELECT id FROM menu_categories WHERE name = ?;',
       [category.name],
     );
     if (!catRow) return;
 
-    category.items.forEach((item) => {
+    category.items.forEach((item, itemIdx) => {
+      db.run(
+        'INSERT OR IGNORE INTO menu_items (category_id, name, image_path, sort_order, price_cents) VALUES (?, ?, ?, ?, ?);',
+        [catRow.id, item.name, item.imagePath, itemIdx, item.priceCents],
+      );
+    });
+  });
+}
+
+function backfillMissingSeedData(db: Db): void {
+  SEED_MENU.forEach((category, categoryIdx) => {
+    if (category.imagePath) {
+      db.run(
+        "UPDATE menu_categories SET image_path = ? WHERE name = ? AND (image_path IS NULL OR image_path = '');",
+        [category.imagePath, category.name],
+      );
+    }
+
+    db.run(
+      'UPDATE menu_categories SET sort_order = ? WHERE name = ?;',
+      [categoryIdx, category.name],
+    );
+
+    const catRow = db.one<{ id: number }>(
+      'SELECT id FROM menu_categories WHERE name = ?;',
+      [category.name],
+    );
+    if (!catRow) return;
+
+    category.items.forEach((item, itemIdx) => {
       if (item.imagePath) {
         db.run(
-          "UPDATE menu_items SET image_path = ? WHERE category_id = ? AND name = ? AND image_path IS NULL;",
+          "UPDATE menu_items SET image_path = ? WHERE category_id = ? AND name = ? AND (image_path IS NULL OR image_path = '');",
           [item.imagePath, catRow.id, item.name],
         );
       }
 
       db.run(
-        "UPDATE menu_items SET price_cents = ? WHERE category_id = ? AND name = ? AND price_cents = 0;",
+        'UPDATE menu_items SET price_cents = ? WHERE category_id = ? AND name = ? AND price_cents = 0;',
         [item.priceCents, catRow.id, item.name],
+      );
+
+      db.run(
+        'UPDATE menu_items SET sort_order = ? WHERE category_id = ? AND name = ?;',
+        [itemIdx, catRow.id, item.name],
       );
     });
   });
@@ -141,27 +180,31 @@ function backfillMissingSeedData(db: Db): void {
   );
 }
 
+function cleanupLegacyMenu(db: Db): void {
+  const placeholders = LEGACY_CATEGORY_NAMES.map(() => '?').join(', ');
+  const params = [...LEGACY_CATEGORY_NAMES];
+
+  db.run(
+    `DELETE FROM menu_items
+     WHERE category_id IN (
+       SELECT id FROM menu_categories WHERE name IN (${placeholders})
+     )
+       AND id NOT IN (SELECT menu_item_id FROM order_items);`,
+    params,
+  );
+
+  db.run(
+    `DELETE FROM menu_categories
+     WHERE name IN (${placeholders})
+       AND id NOT IN (SELECT category_id FROM menu_items);`,
+    params,
+  );
+}
+
 export function seedMenuIfEmpty(db: Db): void {
   db.transaction(() => {
-    const row = db.one<{ count: number }>('SELECT COUNT(*) AS count FROM menu_categories;');
-
-    if (row && row.count > 0) {
-      backfillMissingSeedData(db);
-      return; // already seeded; only backfill missing image paths and prices
-    }
-
-    SEED_MENU.forEach((category, categoryIdx) => {
-      const categoryId = db.run(
-        "INSERT INTO menu_categories (name, image_path, sort_order) VALUES (?, ?, ?)",
-        [category.name, category.imagePath, categoryIdx]
-      ).lastInsertedId;
-
-      category.items.forEach((item, itemIdx) => {
-        db.run(
-          "INSERT INTO menu_items (category_id, name, image_path, sort_order, price_cents) VALUES (?, ?, ?, ?, ?)",
-          [categoryId, item.name, item.imagePath, itemIdx, item.priceCents]
-        );
-      });
-    });
+    ensureSeedMenuPresent(db);
+    backfillMissingSeedData(db);
+    cleanupLegacyMenu(db);
   });
 }
